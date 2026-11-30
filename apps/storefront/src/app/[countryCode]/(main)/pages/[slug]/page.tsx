@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation"
 import { Metadata } from "next"
-import { DEFAULT_LEGAL_PAGES } from "@lib/data/legal-pages"
+import { DEFAULT_LEGAL_PAGES, PageData } from "@lib/data/legal-pages"
+
+export const dynamic = "force-dynamic"
+export const revalidate = 60
 
 const BACKEND_URL =
   process.env.MEDUSA_BACKEND_URL ||
@@ -8,9 +11,11 @@ const BACKEND_URL =
   "https://api.bodykitmerkezi.com"
 const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 
-async function getPagesData(): Promise<Record<string, { title: string; content: string }>> {
+async function getPagesData(): Promise<Record<string, PageData>> {
   try {
-    const headers: Record<string, string> = {}
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    }
     if (PUBLISHABLE_KEY) {
       headers["x-publishable-api-key"] = PUBLISHABLE_KEY
     }
@@ -23,11 +28,20 @@ async function getPagesData(): Promise<Record<string, { title: string; content: 
     if (res.ok) {
       const data = await res.json()
       if (data?.pages && Object.keys(data.pages).length > 0) {
-        return { ...DEFAULT_LEGAL_PAGES, ...data.pages }
+        const merged: Record<string, PageData> = { ...DEFAULT_LEGAL_PAGES }
+        for (const [k, val] of Object.entries(data.pages as Record<string, PageData>)) {
+          if (val && val.content) {
+            merged[k] = {
+              ...DEFAULT_LEGAL_PAGES[k],
+              ...val,
+            }
+          }
+        }
+        return merged
       }
     }
   } catch (error) {
-    // If backend is unreachable, fallback gracefully to DEFAULT_LEGAL_PAGES
+    // Fallback gracefully to DEFAULT_LEGAL_PAGES
   }
   return DEFAULT_LEGAL_PAGES
 }
@@ -35,21 +49,22 @@ async function getPagesData(): Promise<Record<string, { title: string; content: 
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string; countryCode: string }
+  params: Promise<{ slug: string; countryCode: string }> | { slug: string; countryCode: string }
 }): Promise<Metadata> {
-  const { slug } = params
+  const resolved = await Promise.resolve(params)
+  const { slug, countryCode } = resolved
   const pagesContent = await getPagesData()
   const pageData = pagesContent[slug] || DEFAULT_LEGAL_PAGES[slug]
 
   if (!pageData) {
-    return { title: "Sayfa Bulunamadı | BodyKit Merkezi" }
+    return { title: "Kurumsal Bilgi Sayfası | BodyKit Merkezi" }
   }
 
   return {
     title: `${pageData.title} | BodyKit Merkezi`,
-    description: pageData.content.slice(0, 155).replace(/\n/g, " "),
+    description: `${pageData.title} - BodyKit Merkezi resmi kurumsal bilgi, sözleşme ve müşteri hakları sayfası. Güvenli alışveriş ve şeffaf hizmet ilkeleri.`,
     alternates: {
-      canonical: `https://bodykitmerkezi.com/${params.countryCode || "tr"}/pages/${slug}`,
+      canonical: `https://bodykitmerkezi.com/${countryCode || "tr"}/pages/${slug}`,
     },
   }
 }
@@ -57,9 +72,10 @@ export async function generateMetadata({
 export default async function StaticPage({
   params,
 }: {
-  params: { slug: string; countryCode: string }
+  params: Promise<{ slug: string; countryCode: string }> | { slug: string; countryCode: string }
 }) {
-  const { slug } = params
+  const resolved = await Promise.resolve(params)
+  const { slug } = resolved
 
   const pagesContent = await getPagesData()
   const pageData = pagesContent[slug] || DEFAULT_LEGAL_PAGES[slug]
@@ -69,12 +85,35 @@ export default async function StaticPage({
   }
 
   return (
-    <div className="content-container py-12 flex flex-col gap-8 min-h-[50vh]">
-      <h1 className="text-3xl font-bold text-gray-900 border-b pb-4">
-        {pageData.title}
-      </h1>
-      <div className="prose prose-zinc max-w-none text-gray-700 whitespace-pre-line leading-relaxed text-[15px]">
+    <div className="content-container py-12 flex flex-col gap-8 min-h-[60vh] max-w-4xl mx-auto">
+      <div className="border-b border-gray-200 pb-6">
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight">
+          {pageData.title}
+        </h1>
+        {pageData.subtitle && (
+          <p className="text-sm md:text-base text-gray-500 mt-2">
+            {pageData.subtitle}
+          </p>
+        )}
+        <div className="flex items-center gap-4 mt-3 text-xs text-gray-400">
+          <span>BodyKit Merkezi Kurumsal</span>
+          <span>•</span>
+          <span>Son Güncelleme: {pageData.updatedAt || "29.11.2026"}</span>
+        </div>
+      </div>
+
+      <div className="prose prose-zinc max-w-none text-gray-700 whitespace-pre-line leading-relaxed text-sm md:text-base">
         {pageData.content}
+      </div>
+
+      <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-gray-500 bg-gray-50 p-4 rounded-lg">
+        <div>
+          <span className="font-semibold text-gray-700">Resmi İletişim: </span>
+          <span>info@bodykitmerkezi.com | 0532 337 00 81</span>
+        </div>
+        <div>
+          <span>ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ</span>
+        </div>
       </div>
     </div>
   )

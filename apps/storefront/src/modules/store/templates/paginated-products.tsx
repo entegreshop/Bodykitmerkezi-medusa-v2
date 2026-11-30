@@ -1,7 +1,11 @@
 import { listProductsWithSort } from "@lib/data/products"
+import { listCategories } from "@lib/data/categories"
 import { getRegion } from "@lib/data/regions"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
+import { ProductFilterParams, SortOptions } from "@lib/util/product-filters"
 import InfiniteProducts from "@modules/store/components/infinite-products"
+import CatalogFilterLayout, {
+  CategoryLinkItem,
+} from "@modules/store/components/catalog-filter-bar"
 
 type PaginatedProductsParams = {
   limit: number
@@ -18,6 +22,11 @@ export default async function PaginatedProducts({
   categoryId,
   productsIds,
   countryCode,
+  filters,
+  title = "Tüm Ürünler",
+  description,
+  breadcrumbs = [],
+  activeCategoryHandle,
 }: {
   sortBy?: SortOptions
   page: number
@@ -25,6 +34,11 @@ export default async function PaginatedProducts({
   categoryId?: string | string[]
   productsIds?: string[]
   countryCode: string
+  filters?: ProductFilterParams
+  title?: string
+  description?: string | null
+  breadcrumbs?: Array<{ label: string; href?: string }>
+  activeCategoryHandle?: string
 }) {
   const queryParams: PaginatedProductsParams = {
     limit: 12,
@@ -42,36 +56,57 @@ export default async function PaginatedProducts({
     queryParams["id"] = productsIds
   }
 
-  if (sortBy === "created_at") {
-    queryParams["order"] = "created_at"
-  }
-
-  const region = await getRegion(countryCode)
+  const [region, allCategories] = await Promise.all([
+    getRegion(countryCode),
+    listCategories().catch(() => []),
+  ])
 
   if (!region) {
     return null
   }
 
-  // Load the first page of products on the server
-  let {
+  const topCategories: CategoryLinkItem[] = (allCategories || [])
+    .filter((c: any) => !c.parent_category && c.handle && c.name)
+    .map((c: any) => ({
+      id: c.id,
+      name: c.name,
+      handle: c.handle,
+    }))
+
+  const {
     response: { products, count },
+    facets,
   } = await listProductsWithSort({
-    page: 1,
+    page: Math.max(page || 1, 1),
     queryParams,
-    sortBy,
+    sortBy: sortBy || "created_at",
+    filters,
     countryCode,
   })
 
   return (
-    <InfiniteProducts
-      initialProducts={products}
-      count={count}
-      region={region}
-      countryCode={countryCode}
-      categoryId={categoryId}
-      collectionId={collectionId}
-      productsIds={productsIds}
-      sortBy={sortBy}
-    />
+    <CatalogFilterLayout
+      title={title}
+      description={description}
+      breadcrumbs={breadcrumbs}
+      categories={topCategories}
+      activeCategoryHandle={activeCategoryHandle}
+      facets={facets}
+      totalCount={count}
+      sortBy={sortBy || "created_at"}
+      filters={filters}
+    >
+      <InfiniteProducts
+        initialProducts={products}
+        count={count}
+        region={region}
+        countryCode={countryCode}
+        categoryId={categoryId}
+        collectionId={collectionId}
+        productsIds={productsIds}
+        sortBy={sortBy || "created_at"}
+        filters={filters}
+      />
+    </CatalogFilterLayout>
   )
 }

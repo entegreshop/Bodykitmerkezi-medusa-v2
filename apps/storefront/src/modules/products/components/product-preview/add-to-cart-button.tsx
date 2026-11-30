@@ -179,10 +179,11 @@ export default function AddToCartButton({ product, region }: AddToCartButtonProp
       })
       
       if (displayPrice) {
+        const majorPrice = Number(((displayPrice.calculated_price_number || 0) / 100).toFixed(2))
         trackAddToCart({
           id: product.id,
           title: product.title || "",
-          price: displayPrice.calculated_price_number || 0,
+          price: majorPrice,
           currency: (region?.currency_code || "TRY").toUpperCase(),
           quantity: 1
         })

@@ -1,251 +1,266 @@
 export interface PageData {
   title: string
+  subtitle?: string
+  updatedAt?: string
   content: string
 }
 
 export const DEFAULT_LEGAL_PAGES: Record<string, PageData> = {
   "hakkimizda": {
     title: "Hakkımızda",
-    content: `BodyKit Merkezi olarak, otomotiv tutkunlarına yüksek kaliteli oto dış modifiye ve aksesuar çözümleri sunmak amacıyla yola çıktık. Türkiye'nin dört bir yanındaki araç sahiplerine ve oto servislerine OEM standartlarında body kit, tampon, difüzör, ön ek (lip), yan marşpiyel, bagaj çıtası, spoiler, panjur ve egzoz aksesuarları tedarik etmekteyiz.
+    subtitle: "Kalite, Birebir Uyum ve Güvenle: BodyKit Merkezi",
+    updatedAt: "29.11.2026",
+    content: `BodyKit Merkezi, otomotiv tutkunlarına yüksek kaliteli oto dış modifiye ve gövde aksesuar çözümleri sunmak amacıyla ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ çatısı altında hizmet vermektedir.
 
-Ürün yelpazemiz; birinci sınıf esnek ve dayanıklı ABS plastik ile fiber/karbon kompozit malzemelerden üretilmiş olup araç modeline %100 birebir uyum sağlayacak şekilde tasarlanmıştır.
+Türkiye'nin dört bir yanındaki araç sahiplerine ve oto servislerine OEM standartlarında body kit, tampon, difüzör, ön ek (lip), yan marşpiyel, bagaj çıtası, spoiler, panjur ve egzoz aksesuarları tedarik etmekteyiz.
 
-Müşteri memnuniyeti, şeffaf fiyatlandırma, güvenli paketleme ve hızlı teslimat ilkelerimiz doğrultusunda, aracınıza estetik ve sportif bir görünüm kazandırırken her adımda uzman ekibimizle teknik destek sunuyoruz.
+DEĞERLERİMİZ:
+- %100 Birebir Kalıp ve Kalite: Ürün yelpazemiz birinci sınıf esnek ve dayanıklı ABS/PP plastik ile fiber/kompozit malzemelerden üretilmiş olup araç modeline birebir uyum sağlayacak şekilde tasarlanmıştır.
+- Şeffaflık ve Güven: Fiyatlarımız, kargo süreçlerimiz ve iade politikalarımız tamamen açık ve şeffaftır.
+- Hızlı ve Sigortalı Sevkiyat: Siparişlerinizi koruyucu ambalajlarla paketleyerek anlaşmalı kargo ağıyla adresinize ulaştırıyoruz.
+- Uzman Destek: Satış öncesinde araç uyumluluğu teyidi, satış sonrasında ise her adımda teknik destek sunuyoruz.
 
-İletişim & Şirket Bilgileri:
-Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ (Ticari Marka: BodyKit Merkezi)
+RESMİ ŞİRKET BİLGİLERİ:
+Ticari Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ
+Ticari Marka: BodyKit Merkezi
 Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160
-Telefon: +90 532 337 00 81
-E-posta: info@bodykitmerkezi.com`
+Mersis No: 0705060035500001
+Vergi Dairesi & No: Güngören V.D. - 7050600355
+Telefon: 0532 337 00 81
+E-posta: info@bodykitmerkezi.com`,
   },
   "mesafeli-satis": {
     title: "Mesafeli Satış Sözleşmesi",
+    subtitle: "6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği Uyarınca Hazırlanmıştır",
+    updatedAt: "29.11.2026",
     content: `MADDE 1 - TARAFLAR
 
 1.1. SATICI:
-Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ (Ticari Marka: BodyKit Merkezi)
+Ticari Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ (BodyKit Merkezi)
 Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160
-Telefon: +90 532 337 00 81
+Telefon: 0532 337 00 81
 E-posta: info@bodykitmerkezi.com
+Mersis No: 0705060035500001
+Vergi Dairesi & No: Güngören V.D. - 7050600355
 Web Sitesi: https://bodykitmerkezi.com
 
-1.2. ALICI:
-bodykitmerkezi.com web sitesi üzerinden elektronik ortamda sipariş veren ve sipariş formunda belirtilen gerçek veya tüzel kişi ("Tüketici / Alıcı").
+1.2. ALICI (TÜKETİCİ):
+https://bodykitmerkezi.com web sitesi üzerinden elektronik ortamda sipariş veren, fatura ve teslimat bilgileri sipariş formunda belirtilen gerçek veya tüzel kişidir.
 
 MADDE 2 - SÖZLEŞMENİN KONUSU
 İşbu sözleşmenin konusu, ALICI'nın SATICI'ya ait https://bodykitmerkezi.com web sitesinden elektronik ortamda siparişini yaptığı, sitede nitelikleri ve satış fiyatı belirtilen ürünlerin satışı, ödemesi ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerinin belirlenmesidir.
 
 MADDE 3 - SÖZLEŞME KONUSU ÜRÜN VE FİYAT BİLGİLERİ
-3.1. Ürünlerin türü, miktarı, marka/modeli, rengi, vergiler dahil satış bedeli ve kargo ücreti, web sitesinde ürün sayfasında ve sipariş onay ekranında açıkça belirtilmiştir.
-3.2. Fiyatlarımız tüm vergiler (KDV) dahil olup web sitesinde ilan edilen fiyatlar satış anında geçerli olan kesin fiyatlardır. Gizli, sonradan talep edilen ek bir ücret bulunmamaktadır.
+3.1. Ürünlerin türü, miktarı, marka/modeli, rengi, vergiler dahil satış bedeli ve teslimat bilgileri, web sitesinde ürün sayfasında ve sipariş onay ekranında açıkça belirtilmiştir.
+3.2. Sitemizde listelenen tüm fiyatlar Türk Lirası (TRY) cinsindendir ve KDV dahildir. Gizli veya sonradan talep edilen sürpriz bir ek ücret bulunmamaktadır.
 
 MADDE 4 - GENEL HÜKÜMLER VE TESLİMAT
 4.1. ALICI, sözleşme konusu ürünün temel nitelikleri, satış fiyatı ve ödeme şekli ile teslimata ilişkin ön bilgileri okuyup bilgi sahibi olduğunu ve elektronik ortamda gerekli teyidi verdiğini beyan eder.
-4.2. Sözleşme konusu ürün, yasal 30 günlük süreyi aşmamak koşulu ile her bir ürün için ALICI'nın yerleşim yerinin uzaklığına bağlı olarak ALICI veya gösterdiği adresteki kişi/kuruluşa anlaşmalı kargo firması aracılığıyla teslim edilir. Ortalama kargo teslim süresi 1-3 iş günüdür.
-4.3. Kargo teslimatı sırasında ürün ambalajında ezilme, yırtılma veya hasar tespit edilmesi durumunda kargo görevlisine derhal "Hasar Tespit Tutanağı" tutturulmalı ve ürün teslim alınmamalıdır.
+4.2. Sözleşme konusu ürün, yasal 30 günlük süreyi aşmamak koşulu ile ALICI'nın yerleşim yerinin uzaklığına bağlı olarak ALICI veya gösterdiği adresteki kişi/kuruluşa anlaşmalı kargo firması aracılığıyla teslim edilir. Ortalama kargo teslim süresi 1-3 iş günüdür.
+4.3. Kargo teslimatı sırasında ürün ambalajında ezilme, kırılma veya hasar tespit edilmesi durumunda kargo görevlisine derhal "Hasar Tespit Tutanağı" tutturulmalı ve ürün teslim alınmamalıdır.
 
-MADDE 5 - CAYMA HAKKI
-5.1. ALICI, sözleşme konusu ürünün kendisine veya gösterdiği adresteki kişi/kuruluşa tesliminden itibaren 14 (ondört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.
-5.2. Cayma hakkının kullanılması için bu süre içinde SATICI'ya info@bodykitmerkezi.com e-posta adresine veya +90 532 337 00 81 numaralı müşteri hizmetleri hattına yazılı bildirimde bulunulması ve ürünün kullanılmamış, montajı denenmemiş, yapıştırıcı sürülmemiş veya boyanmamış olması şarttır.
-5.3. Cayma hakkı kapsamında iade edilecek ürünün kutusu, ambalajı, varsa aksesuarları ve faturası ile birlikte eksiksiz olarak SATICI'nın yukarıda belirtilen fiziki adresine geri gönderilmesi gerekmektedir.
-5.4. SATICI, cayma bildiriminin kendisine ulaşmasından itibaren en geç 14 gün içinde, ürünün iade şartlarına uygunluğunun teyit edilmesiyle tahsil edilen tüm ödemeleri ALICI'ya aynı ödeme kanalı üzerinden (kredi kartına / banka hesabına) defaten iade eder.
+MADDE 5 - CAYMA HAKKI VE İADE KOŞULLARI
+5.1. ALICI, sözleşme konusu ürünün kendisine veya gösterdiği adresteki kişi/kuruluşa tesliminden itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.
+5.2. Cayma hakkının kullanılması için bu süre içinde SATICI'ya info@bodykitmerkezi.com e-posta adresine veya 0532 337 00 81 numaralı müşteri hizmetleri / WhatsApp hattına yazılı bildirimde bulunulması ve ürünün kullanılmamış, montajı denenmemiş, delinmemiş, yapıştırıcı/silikon sürülmemiş ve boyanmamış olması şarttır.
+5.3. İade edilen ürünün SATICI'ya ulaşmasını takip eden 3 (üç) iş günü içerisinde ürün bedeli ALICI'nın ödeme yaptığı yöntemle kesintisiz olarak iade edilir.
 
 MADDE 6 - CAYMA HAKKI KULLANILAMAYACAK HALLER
-Tüketicinin istekleri veya kişisel ihtiyaçları doğrultusunda özel olarak hazırlanan, üzerinde delme, kesme, boyama veya araca özel modifikasyon işlemi yapılmış ürünler ile koruyucu bandı sökülmüş, montajı yapılmış veya hasar görmüş ürünlerde cayma hakkı kullanılamaz.
+Tüketicinin istekleri veya kişisel ihtiyaçları doğrultusunda özel olarak hazırlanan, araca özel renk kodunda boyanan, üzerinde delme, kesme veya modifikasyon işlemi yapılmış ürünlerde mevzuat gereği cayma hakkı kullanılamaz.
 
 MADDE 7 - YETKİLİ MAHKEME
-İşbu sözleşmenin uygulanmasında, Sanayi ve Teknoloji Bakanlığı'nca ilan edilen değere kadar Tüketici Hakem Heyetleri ile ALICI'nın veya SATICI'nın yerleşim yerindeki Tüketici Mahkemeleri yetkilidir.`
+İşbu sözleşmenin uygulanmasında, Ticaret Bakanlığınca ilan edilen değere kadar Tüketici Hakem Heyetleri ile ALICI'nın veya SATICI'nın yerleşim yerindeki Tüketici Mahkemeleri yetkilidir.`,
   },
   "iade-ve-degisim": {
     title: "İptal, İade ve Değişim Koşulları",
-    content: `BodyKit Merkezi olarak müşteri memnuniyetini en üst düzeyde tutmayı ilke ediniyoruz. Google Merchant Center, tüketici hakları mevzuatı ve e-ticaret standartları uyarınca uygulanan iade, iptal ve değişim politikamız aşağıda detaylandırılmıştır.
+    subtitle: "Google Merchant Center ve 6502 Sayılı Tüketici Kanunu Uyumlu Şeffaf İade Politikası",
+    updatedAt: "29.11.2026",
+    content: `BodyKit Merkezi olarak müşteri memnuniyetini en üst düzeyde tutmayı ilke ediniyoruz. Google Merchant Center politikaları ve 6502 sayılı Tüketicinin Korunması Hakkında Kanun uyarınca hazırlanan resmi iptal, iade ve değişim politikamız aşağıda tüm detaylarıyla yer almaktadır:
+
+İADE VE DEĞİŞİM POLİTİKASI ÖZET TABLOSU:
+• İade Politikası URL: https://bodykitmerkezi.com/tr/pages/iade-ve-degisim
+• Geçerli Ülke: Türkiye
+• İade Kabul Edilen Durumlar: Hem kusurlu hem de kusurlu olmayan (cayma hakkı) tüm standart ürünler için iade kabul edilir.
+• Değişim: Evet, kullanılmamış ürünlerde 14 gün içinde değişim kabul edilir.
+• Ürünün Durumu: Yalnızca yeni ürünler (montajı yapılmamış, delinmemiş, silikon/yapıştırıcı sürülmemiş, boyanmamış, orijinal ambalajı zarar görmemiş).
+• İade Aralığı / Süresi: Teslimat tarihinden itibaren 14 gün.
+• İade Yöntemi: Postayla / Anlaşmalı kargo firmaları aracılığıyla depomuza iade.
+• İade Kargo Ücreti / Etiketi: Müşterinin sorumluluğundadır (kusurlu, hasarlı veya yanlış gönderilen ürünlerde iade kargo ücreti tamamen firmamıza aittir).
+• Yeniden Stoka Ekleme Ücreti (Restocking Fee): Maliyet yok (0,00 TL / Ücretsizdir, herhangi bir stoklama kesintisi uygulanmaz).
+• Geri Ödeme İşlem Süresi: İade edilen ürün depomuza ulaştıktan sonra 3 gün içinde tamamlanır.
 
 1. İADE VE CAYMA HAKKI SÜRESİ
-Siparişinizi teslim aldığınız tarihten itibaren 14 gün içerisinde herhangi bir gerekçe göstermeksizin ürün iadesi veya değişim talebinde bulunabilirsiniz.
+Siparişinizi teslim aldığınız tarihten itibaren 14 (on dört) gün içerisinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin iade veya değişim talebinde bulunabilirsiniz.
 
-2. İADE ŞARTLARI
-- İade edilecek ürünün tekrar satılabilirliği bozulmamış olmalıdır.
-- Ürün üzerinde montaj denemesi yapılmamış, delik açılmamış, yapıştırıcı/silikon sürülmemiş ve boyanmamış olmalıdır.
-- Ürün orijinal kutusu, koruyucu ambalajı ve tüm montaj parçaları ile birlikte eksiksiz gönderilmelidir.
-- Fatura veya sevk irsaliyesi iade paketi ile birlikte gönderilmelidir.
+2. İADE EDİLEBİLECEK ÜRÜNLERİN DURUMU
+- İade edilecek ürünler yalnızca "Yeni" durumda olmalı ve tekrar satılabilirliği bozulmamış olmalıdır.
+- Ürün üzerinde montaj denemesi yapılmamış, vida deliği açılmamış, çift taraflı bant/silikon uygulanmamış ve boyama işlemi yapılmamış olmalıdır.
+- Ürün orijinal koruyucu ambalajı, varsa montaj aparatları ve faturası ile birlikte eksiksiz gönderilmelidir.
 
-3. KARGO VE İADE MASRAFLARI
-- Kusurlu / Hasarlı / Yanlış Gönderilen Ürünler: Üründe üretim hatası bulunması, kargoda hasar görmesi veya sipariş ettiğinizden farklı bir ürünün ulaşması durumunda iade kargo ücreti tamamen BodyKit Merkezi tarafından karşılanır.
-- Cayma Hakkı / Müşteri Tercihli İadeler: Üründe herhangi bir kusur olmaksızın vazgeçme veya model değişikliği durumlarında anlaşmalı kargo firmamızla gönderim ücreti alıcıya aittir.
+3. KUSURLU VE HASARLI KARGO PROSEDÜRÜ
+Üründe üretim kusuru bulunması, kargoda hasar görmesi (kurye eşliğinde Hasar Tespit Tutanağı tutulması kaydıyla) veya siparişinizden farklı ürün ulaşması halinde iade kargo ücreti tamamen firmamız tarafından karşılanır ve ücretsiz birebir değişim veya %100 para iadesi sağlanır.
 
-4. HASARLI KARGO PROSEDÜRÜ
-Kargo paketini teslim alırken lütfen kurye eşliğinde dış ambalajı ve ürünü kontrol ediniz. Herhangi bir çatlak, kırık veya ezilme tespit ederseniz kargo görevlisine "Kargo Hasar Tespit Tutanağı" tutturunuz ve paketi teslim almayınız. Tutanaklı hasarlı ürünler için derhal ücretsiz değişim veya %100 para iadesi sağlanır.
+4. İADE VE DEĞİŞİM SÜRECİ (ADIM ADIM)
+Adım 1: info@bodykitmerkezi.com e-posta adresimize sipariş numaranızla yazabilir veya 0532 337 00 81 numaralı WhatsApp destek hattımıza iletebilirsiniz.
+Adım 2: Ürünü kargoda zarar görmeyecek şekilde koruyucu ambalajıyla paketleyiniz.
+Adım 3: Paketi anlaşmalı kargo şubesine teslim ederek iade adresimize gönderiniz.
 
-5. PARA İADESİ SÜRECİ VE ÖDEME
-- İade ettiğiniz ürün depomuza ulaştıktan sonra teknik ekibimiz tarafından incelenir ve onaylanır.
-- Onaylanan iadelerin bedeli 3 ila 7 iş günü içerisinde ödemeyi gerçekleştirdiğiniz kredi kartına, banka kartına veya banka hesabınıza kesintisiz olarak aktarılır.
-- Bankanızın süreçlerine bağlı olarak tutarın ekstrenize yansıması birkaç iş günü sürebilir.
+5. İADE VE DEPO TESLİMAT ADRESİ
+Firma: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ (BodyKit Merkezi)
+Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160 / Türkiye
+Telefon: 0532 337 00 81
+E-posta: info@bodykitmerkezi.com
 
-6. SİPARİŞ İPTALİ
-Kargoya henüz teslim edilmemiş olan siparişlerinizi aynı gün içinde +90 532 337 00 81 numaralı müşteri hattımızı arayarak veya info@bodykitmerkezi.com adresine yazarak anında ve ücretsiz iptal edebilirsiniz. Tutar aynı gün içinde kartınıza iade edilir.
-
-7. İADE ADRESİ VE İLETİŞİM
-İade Alıcı Adı: BodyKit Merkezi Depo & İade Birimi
-Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160
-Telefon: +90 532 337 00 81
-E-posta: info@bodykitmerkezi.com`
+6. GERİ ÖDEME İŞLEM SÜRESİ (3 GÜN)
+İade edilen ürün depomuza ulaşıp teknik kontrol uzmanlarımızca onaylandıktan sonra en geç 3 (üç) gün içinde geri ödemeniz ödeme yaptığınız kredi kartına veya banka hesabınıza kesintisiz olarak iletilir.`,
   },
   "teslimat-kargo": {
     title: "Teslimat ve Kargo Şartları",
-    content: `BodyKit Merkezi üzerinden verilen tüm siparişler, otomotiv yedek parça ve gövde aksesuarlarına özel koruyucu ambalajlarla paketlenerek güvenle sevk edilir.
+    subtitle: "Google Merchant Center Uyumlu Kargo Bilgileri ve Teslimat Süreleri",
+    updatedAt: "29.11.2026",
+    content: `BodyKit Merkezi üzerinden verilen tüm siparişler, otomotiv gövde aksesuarlarına özel mukavemetli koruyucu ambalajlarla paketlenerek Türkiye'nin 81 iline sigortalı şekilde sevk edilir:
+
+KARGO VE TESLİMAT BİLGİLERİ ÖZETİ:
+• Geçerli Ülke: Türkiye (Tüm 81 il ve ilçeler)
+• Son Sipariş Saati: Saat 15:00 (GMT+03:00 Türkiye Standart Saati - İstanbul)
+• Sevkiyata Hazırlık Süresi (Handling Time): 0 - 1 iş günü (Pazartesi - Cumartesi)
+• Nakliye Süresi (Transit Time): 1 - 3 iş günü (Pazartesi - Cumartesi)
+• Toplam Teslimat Süresi: 1 - 4 iş günü
+
+KARGO MALİYETLERİ VE FİYATLANDIRMA:
+• Online Ödeme Adımında Ekstra Kargo Ücreti: 0,00 TL (Sipariş esnasında ek kargo ücreti tahsil edilmez).
+• 3.000,00 TL ve Üzeri Siparişler: Türkiye geneli ÜCRETSİZ KARGO avantajı kapsamındadır.
+• Para Birimi: TRY (Türk Lirası).
+• Şeffaf Fiyatlandırma: Sepet ve ödeme adımında ödeyeceğiniz net tutar açıkça gösterilir, gizli bir ücret yansıtılmaz.
 
 1. SİPARİŞ HAZIRLIK VE GÖNDERİM SÜRESİ
-- Hafta içi saat 15:00'e kadar onaylanan siparişler aynı gün veya en geç 1-2 iş günü içerisinde kargo firmasına teslim edilir.
-- Hafta sonu ve resmi tatil günlerinde verilen siparişler, takip eden ilk iş gününde işleme alınır.
+Hafta içi ve Cumartesi günleri saat 15:00'e kadar verilen stoktaki standart siparişler aynı gün (0 gün) veya en geç takip eden ilk iş günü (maksimum 1 gün) içerisinde kargo firmasına teslim edilir. Özel fırın boya hizmeti seçilen ürünlerde boya hazırlık süresi müşteriye ayrıca bildirilir.
 
 2. ANLAŞMALI KARGO VE LOJİSTİK FİRMALARI
-- Standart Paketler (Ön ek, spoiler, difüzör, ayna kapağı vb.): Yurtiçi Kargo, MNG Kargo ve Aras Kargo güvencesiyle adrese teslim sevk edilir.
-- Büyük ve Hacimli Paketler (Tampon, marşpiyel, komple bodykit setleri): Kırılmayı önleyen korumalı sandık veya mukavemetli ambalaj ile anlaşmalı ambar kargo lojistik firmalarıyla sigortalı olarak taşınır.
+- Standart Paketler (Ön ek, spoiler, difüzör, panjur, ayna kapağı vb.): Yurtiçi Kargo, MNG Kargo ve Aras Kargo güvencesiyle sevk edilir.
+- Hacimli Paketler (Tampon, marşpiyel, komple body kit setleri): Kırılmayı önleyen korumalı ambalaj ile anlaşmalı lojistik firmalarıyla sigortalı olarak taşınır.
 
-3. KARGO ÜCRET POLİTİKASI
-- 3.000 TL ve üzeri tüm alışverişlerinizde kargo Türkiye geneli ÜCRETSİZDİR.
-- 3.000 TL altındaki siparişlerde kargo ücreti sipariş oluşturma ve sepet aşamasında şeffaf bir şekilde gösterilir. Kapıda veya teslimatta sonradan sürpriz bir ek masraf talep edilmez.
-
-4. TESLİMAT SÜRESİ
-- Kargo firmasına teslim edilen paketlerin teslimat süresi, teslimat ilinin İstanbul'a olan mesafesine bağlı olarak 1 ila 3 iş günüdür (Mobil alanlarda kargo dağıtım günleri farklılık gösterebilir).
-
-5. KARGO TAKİBİ
-Siparişiniz sevk edildiğinde tarafınıza SMS ve e-posta ile kargo takip barkod numarası gönderilir. Ayrıca sitemiz üzerindeki "Sipariş Takip" sayfasından kargonuzun nerede olduğunu anlık olarak takip edebilirsiniz.
-
-6. TESLİMATTA DİKKAT EDİLMESİ GEREKENLER
-Kargo teslimatı sırasında paketi kuryenin yanında açarak ürünün sağlamlığını kontrol ediniz. Eğer üründe herhangi bir kırık veya çatlak varsa tutanak tutturarak ürünü teslim almayınız ve bize bilgi veriniz.`
+3. KARGO TAKİBİ VE TESLİMAT KONTROLÜ
+Siparişiniz sevk edildiğinde cep telefonunuza SMS ve e-posta adresinize kargo takip numarası iletilir. Teslimat esnasında paketi kurye eşliğinde kontrol ediniz; ezilme veya kırık tespit ederseniz Hasar Tespit Tutanağı tutturarak paketi teslim almayınız ve 0532 337 00 81 numaralı hattımıza bilgi veriniz.`,
   },
   "kvkk": {
     title: "KVKK Aydınlatma Metni",
-    content: `6698 SAYILI KİŞİSEL VERİLERİN KORUNMASI KANUNU (KVKK) KAPSAMINDA AYDINLATMA METNİ
+    subtitle: "6698 Sayılı Kişisel Verilerin Korunması Kanunu Kapsamında Bilgilendirme",
+    updatedAt: "29.11.2026",
+    content: `ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ ("BodyKit Merkezi") olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, veri sorumlusu sıfatıyla kişisel verilerinizin güvenliğine ve gizliliğine azami hassasiyet göstermekteyiz.
 
-BodyKit Merkezi Oto Modifiye & Aksesuar ("BodyKit Merkezi") olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, veri sorumlusu sıfatıyla, kişisel verilerinizin güvenliğine ve gizliliğine azami hassasiyet göstermekteyiz.
+1. VERİ SORUMLUSU
+Şirket: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ (BodyKit Merkezi)
+Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160
+Mersis No: 0705060035500001
+Vergi Dairesi & No: Güngören V.D. - 7050600355
+E-posta: info@bodykitmerkezi.com
 
-1. KİŞİSEL VERİLERİN İŞLENME AMACI
-Toplanan kişisel verileriniz (Ad, soyad, telefon numarası, e-posta adresi, teslimat ve fatura adresi, T.C. kimlik numarası / vergi numarası, sipariş geçmişi ve IP adresi);
-- bodykitmerkezi.com üzerinden satın alınan ürün ve hizmetlerin sunulması,
+2. KİŞİSEL VERİLERİN İŞLENME AMAÇLARI
+Toplanan kişisel verileriniz (ad, soyad, telefon numarası, e-posta adresi, teslimat ve fatura adresi, vergi/kimlik numarası, sipariş ve işlem kayıtları);
+- https://bodykitmerkezi.com üzerinden satın alınan ürün ve hizmetlerin sunulması,
 - Siparişlerin hazırlanması, faturalandırılması ve anlaşmalı kargo firmaları ile adresinize teslim edilmesi,
-- Satış sonrası destek, garanti, iade ve değişim süreçlerinin yürütülmesi,
-- Yasal mevzuattan kaynaklanan yükümlülüklerin (Türk Ticaret Kanunu, Vergi Usul Kanunu, Tüketici Mevzuatı) yerine getirilmesi
-amaçlarıyla KVKK'nın 5. ve 6. maddelerine uygun olarak işlenmektedir.
+- Satış sonrası destek, garanti, iptal, iade ve değişim süreçlerinin yürütülmesi,
+- Mevzuattan kaynaklanan yasal yükümlülüklerin yerine getirilmesi amaçlarıyla KVKK'nın 5. ve 6. maddelerine uygun olarak işlenmektedir.
 
-2. KİŞİSEL VERİLERİN AKTARILMASI
-Kişisel verileriniz, yukarıda belirtilen amaçların gerçekleştirilmesi doğrultusunda ve KVKK'nın 8. ve 9. maddelerine uygun olarak:
-- Siparişinizin size ulaştırılması için anlaşmalı kargo ve lojistik şirketlerine,
-- Güvenli online ödeme işlemlerinin tamamlanabilmesi için BDDK lisanslı ödeme altyapısı sağlayıcılarına (PayTR),
-- Yasal yükümlülüklerimizin ifası için yetkili kamu kurum ve kuruluşları ile adli makamlara
-aktarılabilmektedir. Kişisel verileriniz hiçbir surette üçüncü şahıslara ticari amaçla satılmaz veya devredilmez.
-
-3. KİŞİSEL VERİ TOPLAMANIN YÖNTEMİ VE HUKUKİ SEBEBİ
-Kişisel verileriniz, bodykitmerkezi.com web sitemiz, mobil arayüzlerimiz, iletişim formları, çağrı hattımız ve elektronik ortamlar aracılığıyla toplanmaktadır. Bu veriler sözleşmenin kurulması ve ifası, hukuki yükümlülüğün yerine getirilmesi ve meşru menfaatler hukuki sebeplerine dayalı olarak toplanır.
+3. KİŞİSEL VERİLERİN AKTARILMASI
+Kişisel verileriniz yalnızca sözleşmesel hizmetin ifası ve yasal zorunluluklar kapsamında; anlaşmalı kargo şirketlerine, BDDK lisanslı ödeme kuruluşlarına (PayTR) ve yetkili kamu kurumlarına aktarılır. Verileriniz hiçbir surette üçüncü şahıslara ticari amaçla satılmaz veya devredilmez.
 
 4. VERİ SAHİBİNİN HAKLARI (KVKK MADDE 11)
-KVKK'nın 11. maddesi uyarınca veri sahipleri;
-- Kişisel verilerinin işlenip işlenmediğini öğrenme,
-- Kişisel verileri işlenmişse buna ilişkin bilgi talep etme,
-- Kişisel verilerin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,
-- Yurt içinde veya yurt dışında kişisel verilerin aktarıldığı üçüncü kişileri bilme,
-- Kişisel verilerin eksik veya yanlış işlenmiş olması hâlinde bunların düzeltilmesini isteme,
-- KVKK ve ilgili diğer kanun hükümlerine uygun olarak işlenmiş olmasına rağmen, işlenmesini gerektiren sebeplerin ortadan kalkması hâlinde kişisel verilerin silinmesini veya yok edilmesini isteme
-haklarına sahiptir.
-
-Başvuru ve İletişim:
-Haklarınızı kullanmak için info@bodykitmerkezi.com e-posta adresimize yazılı olarak başvurabilirsiniz.`
+Kanunun 11. maddesi uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme haklarına sahipsiniz. Başvurularınızı info@bodykitmerkezi.com adresimize yazılı olarak iletebilirsiniz.`,
   },
   "gizlilik-sozlesmesi": {
     title: "Gizlilik ve Güvenlik Sözleşmesi",
-    content: `GİZLİLİK VE GÜVENLİK POLİTİKASI
+    subtitle: "256-Bit SSL Sertifikalı Güvenli Alışveriş Standartları",
+    updatedAt: "29.11.2026",
+    content: `BodyKit Merkezi (ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ) olarak müşterilerimizin güvenliğine ve gizliliğine en yüksek önemi veriyoruz.
 
-BodyKit Merkezi (bodykitmerkezi.com), kullanıcılarının ve müşterilerinin güvenliğini en üst seviyede tutmayı taahhüt eder. Bu metin, sitemizi ziyaret ettiğinizde ve alışveriş yaptığınızda bilgilerinizin nasıl korunduğunu açıklar.
-
-1. KREDİ KARTI VE ÖDEME GÜVENLİĞİ
-- Sitemiz üzerinden yapılan tüm kredi kartı ve banka kartı ödemeleri 256-Bit SSL (Secure Sockets Layer) güvenlik sertifikası ile şifrelenerek doğrudan banka altyapısına iletilir.
-- Kredi kartı numaranız, son kullanma tarihiniz ve CVV güvenlik kodunuz kesinlikle BodyKit Merkezi sunucularında veya veri tabanında saklanmaz ve kaydedilmez.
-- Tüm kartlı işlemler, bankaların zorunlu kıldığı 3D Secure (SMS şifre doğrulama) koruması altında gerçekleştirilir.
+1. KREDİ KARTI VE ÖDEME GÜVENLİĞİ (256-BİT SSL & 3D SECURE)
+- Sitemiz üzerinden yapılan tüm kredi kartı ve banka kartı ödemeleri 256-Bit SSL (Secure Sockets Layer) şifreleme sertifikası ile korunmaktadır.
+- Kredi kartı numaranız, son kullanma tarihiniz ve CVV güvenlik kodunuz kesinlikle BodyKit Merkezi sunucularında saklanmaz ve kaydedilmez.
+- Tüm kartlı işlemler BDDK lisanslı PayTR altyapısı ve 3D Secure SMS doğrulama koruması altında doğrudan bankanız üzerinden gerçekleştirilir.
 
 2. KİŞİSEL BİLGİ GÜVENLİĞİ
-- Üyelik ve sipariş sırasında ilettiğiniz ad-soyad, telefon, e-posta ve teslimat adresi gibi bilgiler sadece siparişinizin eksiksiz teslim edilmesi ve müşteri desteği sağlanması amacıyla kullanılır.
-- Bilgileriniz yasal mevzuat sınırları dışında kesinlikle üçüncü şahıslar, reklam ağları veya ticari kuruluşlarla paylaşılmaz.
+Sipariş sırasında paylaştığınız ad-soyad, telefon, e-posta ve teslimat adresi bilgileriniz yalnızca siparişinizin eksiksiz teslim edilmesi ve müşteri desteği sağlanması amacıyla kullanılır; ticari amaçla üçüncü kişilerle paylaşılmaz.
 
 3. ÇEREZ (COOKIE) KULLANIMI
-- bodykitmerkezi.com'da kullanıcı deneyimini iyileştirmek, sepetinizdeki ürünleri hatırlamak ve oturum güvenliğini sağlamak amacıyla teknik ve analitik çerezler kullanılmaktadır.
-- Dilediğiniz zaman internet tarayıcınızın ayarlarından çerezleri engelleyebilir veya silebilirsiniz.
-
-4. E-BÜLTEN VE İLETİŞİM İZİNLERİ
-- Onayınız olmadan ticari elektronik ileti (SMS veya kampanya e-postası) gönderilmez. Onay vermiş olsanız dahi dilediğiniz an tek tıkla bülten üyeliğinden çıkabilirsiniz.
+Web sitemizde alışveriş sepetinizi hatırlamak, oturum güvenliğini sağlamak ve kullanıcı deneyimini iyileştirmek amacıyla teknik ve analitik çerezler kullanılmaktadır. Tarayıcı ayarlarınızdan çerez tercihlerinizi dilediğiniz zaman yönetebilirsiniz.
 
 Veri Sorumlusu İletişim:
-BodyKit Merkezi Oto Modifiye & Aksesuar
+ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ (BodyKit Merkezi)
 Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160
-E-posta: info@bodykitmerkezi.com
-Tel: +90 532 337 00 81`
+E-posta: info@bodykitmerkezi.com | Tel: 0532 337 00 81`,
   },
   "kullanici-sozlesmesi": {
     title: "Kullanıcı Sözleşmesi",
-    content: `KULLANICI SÖZLEŞMESİ VE KULLANIM KOŞULLARI
-
-1. TARAFLAR VE KABUL
-Bu web sitesini (bodykitmerkezi.com) ziyaret eden veya alışveriş yapan tüm kullanıcılar işbu Kullanıcı Sözleşmesi'nde yer alan şartları okumuş, anlamış ve kabul etmiş sayılır.
+    subtitle: "BodyKit Merkezi Web Sitesi Kullanım Şart ve Kuralları",
+    updatedAt: "29.11.2026",
+    content: `1. TARAFLAR VE KABUL
+Bu internet sitesini (https://bodykitmerkezi.com) ziyaret eden veya alışveriş yapan tüm kullanıcılar işbu Kullanıcı Sözleşmesi'nde yer alan şartları okumuş ve kabul etmiş sayılır.
 
 2. HİZMETİN KAPSAMI
-BodyKit Merkezi, otomotiv gövde aksesuarları, body kit parçaları, tampon, spoiler, difüzör ve ilgili modifiye ürünlerinin online satış ve tedarik hizmetini sunar.
+BodyKit Merkezi, otomotiv gövde aksesuarları, body kit parçaları, tampon, spoiler, difüzör ve ilgili modifiye ürünlerinin online perakende satış ve tedarik hizmetini sunar.
 
 3. KULLANICI YÜKÜMLÜLÜKLERİ
-- Kullanıcı, site üzerinde gerçekleştirdiği tüm işlemlerde yürürlükteki Türkiye Cumhuriyeti yasalarına, ahlak kurallarına ve dürüstlük ilkelerine uygun hareket edeceğini kabul eder.
-- Sipariş verirken beyan edilen ad, soyad, telefon, teslimat adresi ve fatura bilgilerinin doğruluğundan kullanıcı sorumludur. Yanlış veya eksik bilgiden doğan teslimat gecikmelerinden BodyKit Merkezi sorumlu tutulamaz.
-- Kullanıcı, satın aldığı parçaların montajını yetkili oto montaj veya kaporta servislerinde yaptırmakla yükümlüdür. Hatalı montajdan kaynaklanan ürün veya araç hasarları kullanıcının sorumluluğundadır.
+- Kullanıcı, sipariş verirken beyan ettiği ad, soyad, telefon, teslimat adresi ve fatura bilgilerinin doğru ve güncel olduğunu taahhüt eder.
+- Satın alınan oto dış gövde parçalarının montajının uzman oto kaporta/montaj servislerinde yapılması önerilir. Hatalı montajdan kaynaklanan hasarlar kullanıcının sorumluluğundadır.
 
 4. FİKRİ MÜLKİYET HAKLARI
-bodykitmerkezi.com sitesinde yer alan tasarım, metin, görsel, logo ve yazılımların tüm hakları BodyKit Merkezi'ne aittir. İzinsiz kopyalanamaz, çoğaltılamaz veya başka bir platformda ticari amaçla kullanılamaz.
-
-5. SÖZLEŞME DEĞİŞİKLİKLERİ
-BodyKit Merkezi, dilediği zaman işbu sözleşme şartlarını güncelleme hakkını saklı tutar. Güncellenen şartlar sitede yayınlandığı andan itibaren yürürlüğe girer.`
+https://bodykitmerkezi.com sitesinde yer alan tüm tasarım, metin, görsel, logo ve yazılımlar ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ'ne aittir; izinsiz kopyalanamaz ve ticari amaçla kullanılamaz.`,
   },
   "iletisim": {
-    title: "İletişim",
-    content: `BODYKİT MERKEZİ (ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ)
+    title: "İletişim Bilgileri",
+    subtitle: "Bize Her Zaman Ulaşabilirsiniz",
+    updatedAt: "29.11.2026",
+    content: `BodyKit Merkezi Müşteri Destek Ekibi olarak araç uyumluluğu, montaj detayları, sipariş takibi ve tüm sorularınız için hizmetinizdeyiz.
 
-Bizimle iletişime geçmekten çekinmeyiniz. Uzman ekibimiz araç uyumluluğu, montaj detayları, sipariş takibi ve teknik sorularınız için hizmetinizdedir.
+RESMİ ŞİRKET BİLGİLERİ:
+Ticari Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ
+Marka Adı: BodyKit Merkezi
+Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160 / Türkiye
+Telefon: 0532 337 00 81
+WhatsApp Destek Hattı: +90 532 337 00 81
+E-posta: info@bodykitmerkezi.com
+Mersis No: 0705060035500001
+Vergi Dairesi: Güngören Vergi Dairesi
+Vergi Numarası: 7050600355
+Web Sitesi: https://bodykitmerkezi.com
 
-Fiziki Mağaza & Depo Adresi:
-Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160
-
-Telefon & WhatsApp Hattı:
-+90 532 337 00 81
-
-E-Posta:
-info@bodykitmerkezi.com
-
-Çalışma Saatleri:
+ÇALIŞMA SAATLERİ:
 Pazartesi - Cuma: 09:00 - 19:00
 Cumartesi: 09:00 - 18:00
-Pazar: Kapalı
+Pazar: Kapalı (Web sitemiz üzerinden 7/24 online sipariş verebilirsiniz)
 
-Müşteri Hizmetleri Yanıt Süresi:
-Mesai saatleri içerisinde iletilen e-posta ve mesajlara en geç 2 saat içinde dönüş yapılmaktadır.`
+MÜŞTERİ HİZMETLERİ VE DESTEK:
+Mesai saatleri içerisinde iletilen telefon, WhatsApp ve e-posta taleplerinize en geç 2 saat içinde, mesai dışı e-postalara ise en geç 24 saat içinde dönüş yapılmaktadır.`,
   },
   "siparis-takip": {
-    title: "Sipariş Takip",
-    content: `SİPARİŞİNİZİ KOLAYCA TAKİP EDİN
+    title: "Sipariş Takibi",
+    subtitle: "Siparişinizin Durumunu ve Kargo Hareketlerini Kolayca İzleyin",
+    updatedAt: "29.11.2026",
+    content: `Siparişinizin hangi aşamada olduğunu aşağıdaki yöntemlerle kolayca öğrenebilirsiniz:
 
-Siparişinizin durumunu öğrenmek için aşağıdaki yöntemleri kullanabilirsiniz:
+1. KARGO TAKİP NUMARASI İLE:
+Siparişiniz kargoya teslim edildiğinde cep telefonunuza gönderilen SMS ve e-posta bildirimindeki kargo takip bağlantısına tıklayarak ilgili kargo firmasının sorgulama ekranından anlık takip yapabilirsiniz.
 
-1. Kargo Takip Numarası ile:
-Siparişiniz kargoya verildiğinde cep telefonunuza gönderilen SMS ve e-posta bildirimindeki kargo takip bağlantısına tıklayarak ilgili kargo firmasının (Yurtiçi Kargo, MNG Kargo, Aras Kargo) web sitesinden anlık sorgulama yapabilirsiniz.
+2. ÜYE GİRİŞİ İLE:
+Web sitemize üye girişi yaparak "Hesabım" > "Siparişlerim" bölümünden aktif ve geçmiş tüm siparişlerinizin durumunu görüntüleyebilirsiniz.
 
-2. Müşteri Destek Hattı ile:
-Sipariş numaranız ile birlikte +90 532 337 00 81 numaralı WhatsApp destek hattımıza mesaj atarak veya info@bodykitmerkezi.com adresine e-posta göndererek müşteri temsilcimizden bilgi alabilirsiniz.`
+3. DOĞRUDAN MÜŞTERİ DESTEK HATTI İLE:
+Sipariş numaranız veya telefon numaranızla birlikte 0532 337 00 81 numaralı WhatsApp destek hattımıza yazabilir veya info@bodykitmerkezi.com adresine e-posta gönderebilirsiniz.`,
   },
   "havale-bildirimleri": {
-    title: "Havale ve EFT Bildirimleri",
-    content: `HAVALE / EFT İLE ÖDEME VE ONAY SÜRECİ
+    title: "Havale / EFT Bildirimleri",
+    subtitle: "Banka Havalesi ile Siparişlerinizde Hızlı Onay",
+    updatedAt: "29.11.2026",
+    content: `Havale veya EFT yöntemiyle verdiğiniz siparişlerin hızla onaylanıp kargoya hazırlanabilmesi için lütfen aşağıdaki adımları izleyiniz:
 
-Havale veya EFT yöntemiyle verdiğiniz siparişlerin hızlıca onaylanıp kargoya hazırlanabilmesi için:
+1. ÖDEME AÇIKLAMASI:
+Banka transferinizi gerçekleştirirken açıklama kısmına mutlaka SİPARİŞ NUMARANIZI ve AD-SOYADINIZI yazınız.
 
-1. Sipariş tutarını, sipariş sonunda belirtilen resmi banka hesap numaramıza (IBAN) transfer ediniz.
-2. Transfer açıklaması (açıklama) kısmına mutlaka SIPARIS NUMARANIZI veya ADINIZI SOYADINIZI yazınız.
-3. Ödeme dekontunuzu +90 532 337 00 81 numaralı WhatsApp hattımıza iletebilir veya info@bodykitmerkezi.com adresine gönderebilirsiniz.
+2. DEKONT BİLDİRİMİ:
+Ödeme dekontunuzu 0532 337 00 81 numaralı WhatsApp hattımıza veya info@bodykitmerkezi.com e-posta adresimize iletebilirsiniz.
 
-Ödemeniz muhasebe birimimizce kontrol edildikten sonra sipariş durumunuz derhal "Onaylandı" aşamasına alınır ve ürününüz kargo için paketlenir.`
-  }
+3. SİPARİŞ ONAYI:
+Ödemeniz muhasebe birimimizce kontrol edildikten sonra (mesai saatleri içinde genellikle 15-30 dakika içerisinde) siparişiniz onaylanır ve paketleme aşamasına geçirilir.`,
+  },
 }

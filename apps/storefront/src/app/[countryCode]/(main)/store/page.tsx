@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
+import { parseFilterParamsFromSearch, SortOptions } from "@lib/util/product-filters"
 import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
@@ -25,6 +25,10 @@ type Params = {
   searchParams: Promise<{
     sortBy?: SortOptions
     page?: string
+    brand?: string | string[]
+    minPrice?: string
+    maxPrice?: string
+    q?: string
   }>
   params: Promise<{
     countryCode: string
@@ -32,14 +36,16 @@ type Params = {
 }
 
 export default async function StorePage(props: Params) {
-  const params = await props.params;
-  const searchParams = await props.searchParams;
+  const params = await props.params
+  const searchParams = await props.searchParams
   const { sortBy, page } = searchParams
+  const filters = parseFilterParamsFromSearch(searchParams)
 
   return (
     <StoreTemplate
       sortBy={sortBy}
       page={page}
+      filters={filters}
       countryCode={params.countryCode}
     />
   )

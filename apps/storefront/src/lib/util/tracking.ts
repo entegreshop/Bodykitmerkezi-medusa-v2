@@ -173,18 +173,41 @@ export const trackEvent = (
   }
 }
 
+const extractCatalogProductIds = (items?: any[]): string[] =>
+  Array.from(
+    new Set(
+      (items || [])
+        .map((i: any) => i?.product_id || i?.variant?.product_id || i?.id)
+        .filter(Boolean)
+    )
+  )
+
 export const trackViewCart = (data: any) =>
   trackEvent("view_cart", {
     value: data.total,
     currency: data.currency,
-    content_ids: data.items?.map((i: any) => i.id) || [],
+    content_ids: extractCatalogProductIds(data.items),
   })
 export const trackInitiateCheckout = (data: any) =>
-  trackEvent("begin_checkout", { value: data.total, currency: data.currency })
-export const trackAddPaymentInfo = (data: any) =>
-  trackEvent("add_payment_info", { value: data.total, currency: data.currency })
+  trackEvent("begin_checkout", {
+    value: data.total,
+    currency: data.currency,
+    content_ids: extractCatalogProductIds(data.items),
+  })
+export const trackAddPaymentInfo = (data: any) => {
+  const src = data?.cart || data || {}
+  return trackEvent("add_payment_info", {
+    value: src.total,
+    currency: src.currency,
+    content_ids: extractCatalogProductIds(src.items),
+  })
+}
 export const trackPurchase = (data: any) =>
-  trackEvent("purchase", { value: data.total, currency: data.currency })
+  trackEvent("purchase", {
+    value: data.total,
+    currency: data.currency,
+    content_ids: extractCatalogProductIds(data.items),
+  })
 export const trackViewContent = (data: any) =>
   trackEvent("view_item", {
     value: data.price,
@@ -197,5 +220,7 @@ export const trackAddToCart = (data: any) =>
   trackEvent("add_to_cart", {
     value: data.price,
     currency: data.currency,
-    content_ids: [data.id],
+    content_name: data.title,
+    quantity: data.quantity || 1,
+    content_ids: data.id ? [data.id] : [],
   })

@@ -3,15 +3,19 @@ import { notFound } from "next/navigation"
 
 import { getCollectionByHandle, listCollections } from "@lib/data/collections"
 import { listRegions } from "@lib/data/regions"
+import { parseFilterParamsFromSearch, SortOptions } from "@lib/util/product-filters"
 import { StoreCollection, StoreRegion } from "@medusajs/types"
 import CollectionTemplate from "@modules/collections/templates"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 type Props = {
   params: Promise<{ handle: string; countryCode: string }>
   searchParams: Promise<{
     page?: string
     sortBy?: SortOptions
+    brand?: string | string[]
+    minPrice?: string
+    maxPrice?: string
+    q?: string
   }>
 }
 
@@ -62,18 +66,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
-  const metadata = {
-    title: `${collection.title} | Medusa Store`,
-    description: `${collection.title} collection`,
-  } as Metadata
-
-  return metadata
+  return {
+    title: `${collection.title} | BodyKit Merkezi`,
+    description: `${collection.title} koleksiyonundaki araca özel body kit ve modifiye ürünleri BodyKit Merkezi'nde.`,
+    alternates: {
+      canonical: `https://bodykitmerkezi.com/${params.countryCode || "tr"}/collections/${params.handle}`,
+    },
+  }
 }
 
 export default async function CollectionPage(props: Props) {
   const searchParams = await props.searchParams
   const params = await props.params
   const { sortBy, page } = searchParams
+  const filters = parseFilterParamsFromSearch(searchParams)
 
   const collection = await getCollectionByHandle(params.handle).then(
     (collection: StoreCollection) => collection
@@ -88,6 +94,7 @@ export default async function CollectionPage(props: Props) {
       collection={collection}
       page={page}
       sortBy={sortBy}
+      filters={filters}
       countryCode={params.countryCode}
     />
   )

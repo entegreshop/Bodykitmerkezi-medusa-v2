@@ -5,6 +5,7 @@ import { getRegion, listRegions } from "@lib/data/regions"
 import ProductTemplate from "@modules/products/templates"
 import ProductJsonLd from "@modules/products/components/product-json-ld"
 import { extractVehicleCompatibility } from "@modules/products/components/product-actions/vehicle-compatibility"
+import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 
 type Props = {
@@ -298,9 +299,49 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
   const cleanImage = normalizeCleanImageUrl(product.thumbnail || product.images?.[0]?.url)
 
+  const categoryName =
+    (product as any).categories?.[0]?.name ||
+    (product as any).collection?.title ||
+    "Oto Modifiye & Body Kit"
+
+  // Compute exact selling & regular prices in TRY for Meta Catalog & Google microdata sync
+  const priceInfo = getProductPrice({ product })
+  const calcRaw = priceInfo?.cheapestPrice?.calculated_price_number || 0
+  const origRaw = priceInfo?.cheapestPrice?.original_price_number || calcRaw
+  const effectiveTry = calcRaw > 0 ? calcRaw / 100 : 0
+  const regularTry = Math.max(effectiveTry, origRaw > 0 ? origRaw / 100 : 0)
+  const hasDiscount = regularTry > 0 && effectiveTry > 0 && regularTry > effectiveTry + 0.009
+  const currencyIso = (
+    priceInfo?.cheapestPrice?.currency_code ||
+    region?.currency_code ||
+    "TRY"
+  ).toUpperCase()
+
+  const metaCatalogTags: Record<string, string> = {
+    "product:retailer_item_id": product.id,
+    "product:item_group_id": String(
+      product.handle || (product.metadata as any)?.sku || product.id
+    ).slice(0, 50),
+    "product:brand": String(
+      (product.metadata as any)?.brand || compat.brandAndModel || "BodyKit Merkezi"
+    ),
+    "product:availability": "in stock",
+    "product:condition": "new",
+    "product:category": categoryName,
+  }
+  if (regularTry > 0) {
+    metaCatalogTags["product:price:amount"] = regularTry.toFixed(2)
+    metaCatalogTags["product:price:currency"] = currencyIso
+  }
+  if (hasDiscount) {
+    metaCatalogTags["product:sale_price:amount"] = effectiveTry.toFixed(2)
+    metaCatalogTags["product:sale_price:currency"] = currencyIso
+  }
+
   return {
     title: pageTitle,
     description: pageDesc,
+    other: metaCatalogTags,
     keywords: [
       compat.brandAndModel,
       `${compat.brandAndModel} body kit`,

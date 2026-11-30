@@ -3,15 +3,19 @@ import { redirect } from "next/navigation"
 
 import { getCategoryByHandle, listCategories } from "@lib/data/categories"
 import { listRegions } from "@lib/data/regions"
+import { parseFilterParamsFromSearch, SortOptions } from "@lib/util/product-filters"
 import { StoreRegion } from "@medusajs/types"
 import CategoryTemplate from "@modules/categories/templates"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
 type Props = {
   params: Promise<{ category: string[]; countryCode: string }>
   searchParams: Promise<{
     sortBy?: SortOptions
     page?: string
+    brand?: string | string[]
+    minPrice?: string
+    maxPrice?: string
+    q?: string
   }>
 }
 
@@ -54,14 +58,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       return { title: "BodyKit Merkezi | Kategoriler" }
     }
 
-    const title = productCategory.name + " | BodyKit Merkezi"
-    const description = productCategory.description ?? `${title}`
+    const title = `${productCategory.name} Modelleri ve Fiyatları | BodyKit Merkezi`
+    const description =
+      productCategory.description ||
+      `${productCategory.name} kategorisindeki araca özel birebir uyumlu body kit ve modifiye ürünlerini marka ve fiyat filtreleriyle keşfedin.`
 
     return {
       title,
       description,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        canonical: `https://bodykitmerkezi.com/${params.countryCode || "tr"}/categories/${params.category.join("/")}`,
       },
     }
   } catch (error) {
@@ -73,6 +79,7 @@ export default async function CategoryPage(props: Props) {
   const searchParams = await props.searchParams
   const params = await props.params
   const { sortBy, page } = searchParams
+  const filters = parseFilterParamsFromSearch(searchParams)
 
   let productCategory = await getCategoryByHandle(params.category).catch(() => null)
 
@@ -97,6 +104,7 @@ export default async function CategoryPage(props: Props) {
       category={productCategory}
       sortBy={sortBy}
       page={page}
+      filters={filters}
       countryCode={params.countryCode || "tr"}
     />
   )

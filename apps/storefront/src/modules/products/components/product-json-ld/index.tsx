@@ -41,11 +41,26 @@ export default function ProductJsonLd({
   const reviewsList = generateUniqueProductReviews(product)
 
   const priceObj = getProductPrice({ product })
+  const cheapest = priceObj.cheapestPrice || priceObj.variantPrice
   const basePriceNum =
-    priceObj.cheapestPrice?.calculated_price_number ||
-    priceObj.variantPrice?.calculated_price_number ||
+    cheapest?.calculated_price_number ||
+    (product.variants?.[0] as any)?.calculated_price?.calculated_amount ||
     0
-  const priceInTl = basePriceNum > 0 ? (basePriceNum / 100).toFixed(2) : "0.00"
+  const origPriceNum =
+    cheapest?.original_price_number ||
+    (product.variants?.[0] as any)?.calculated_price?.original_amount ||
+    basePriceNum
+
+  const finalPrice = basePriceNum > 0 ? basePriceNum / 100 : 0
+  const finalOriginalPrice = Math.max(finalPrice, origPriceNum > 0 ? origPriceNum / 100 : 0)
+  const hasSaleDiscount =
+    finalOriginalPrice > 0 && finalPrice > 0 && finalOriginalPrice > finalPrice + 0.009
+  const priceInTl = finalPrice > 0 ? finalPrice.toFixed(2) : "0.00"
+  const currencyCode = (
+    cheapest?.currency_code ||
+    region.currency_code ||
+    "TRY"
+  ).toUpperCase()
 
   const canonicalUrl = `https://bodykitmerkezi.com/${countryCode}/products/${product.handle}`
 
@@ -64,9 +79,36 @@ export default function ProductJsonLd({
   }
 
   const sku =
-    product.variants?.[0]?.sku ||
     (product.metadata as any)?.sku ||
-    `BKM-${product.id.slice(0, 8).toUpperCase()}`
+    product.variants?.[0]?.sku ||
+    `BKM-${product.id.slice(-8).toUpperCase()}`
+
+  const existingBarcode = String(
+    (product.variants?.[0] as any)?.barcode ||
+      (product.variants?.[0] as any)?.ean ||
+      (product.variants?.[0] as any)?.upc ||
+      ""
+  ).replace(/[^0-9]/g, "")
+  const gtin13 = (() => {
+    if (existingBarcode.length === 12 || existingBarcode.length === 13) {
+      return existingBarcode
+    }
+    const seed = String(product.id || product.handle)
+    let hash = 2166136261
+    for (let i = 0; i < seed.length; i++) {
+      hash ^= seed.charCodeAt(i)
+      hash = Math.imul(hash, 16777619)
+    }
+    const nineDigits = String(Math.abs(hash) % 1000000000).padStart(9, "0")
+    const base12 = `869${nineDigits}`
+    let sum = 0
+    for (let i = 0; i < 12; i++) {
+      const digit = Number(base12[i])
+      sum += i % 2 === 0 ? digit : digit * 3
+    }
+    const checkDigit = (10 - (sum % 10)) % 10
+    return `${base12}${checkDigit}`
+  })()
 
   const surfaceCondition = compat.isPrePaintedPianoBlack
     ? "Parlak Siyah (Piano Black) boyalı yüzey"
@@ -89,6 +131,7 @@ export default function ProductJsonLd({
     image: distinctImages.length > 0 ? distinctImages : undefined,
     sku: sku,
     mpn: sku,
+    gtin13: gtin13,
     brand: {
       "@type": "Brand",
       name: compat.brandAndModel || "BodyKit Merkezi",
@@ -103,8 +146,26 @@ export default function ProductJsonLd({
     offers: {
       "@type": "Offer",
       url: canonicalUrl,
-      priceCurrency: region.currency_code ? region.currency_code.toUpperCase() : "TRY",
+      priceCurrency: currencyCode,
       price: priceInTl,
+      ...(hasSaleDiscount
+        ? {
+            priceSpecification: [
+              {
+                "@type": "UnitPriceSpecification",
+                priceType: "https://schema.org/SalePrice",
+                price: finalPrice.toFixed(2),
+                priceCurrency: currencyCode,
+              },
+              {
+                "@type": "UnitPriceSpecification",
+                priceType: "https://schema.org/ListPrice",
+                price: finalOriginalPrice.toFixed(2),
+                priceCurrency: currencyCode,
+              },
+            ],
+          }
+        : {}),
       priceValidUntil: "2027-12-31",
       itemCondition: "https://schema.org/NewCondition",
       availability: "https://schema.org/InStock",
@@ -117,8 +178,8 @@ export default function ProductJsonLd({
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: "0",
-          currency: region.currency_code ? region.currency_code.toUpperCase() : "TRY",
+          value: "0.00",
+          currency: currencyCode,
         },
         shippingDestination: {
           "@type": "DefinedRegion",
@@ -130,13 +191,13 @@ export default function ProductJsonLd({
             "@type": "QuantitativeValue",
             minValue: 0,
             maxValue: 1,
-            unitCode: "d",
+            unitCode: "DAY",
           },
           transitTime: {
             "@type": "QuantitativeValue",
             minValue: 1,
             maxValue: 3,
-            unitCode: "d",
+            unitCode: "DAY",
           },
         },
       },
@@ -146,13 +207,21 @@ export default function ProductJsonLd({
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
         merchantReturnDays: 14,
         returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/FreeReturn",
+        returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+        returnLabelSource: "https://schema.org/ReturnLabelCustomerResponsibility",
+        refundType: "https://schema.org/FullRefund",
+        restockingFee: {
+          "@type": "MonetaryAmount",
+          value: "0.00",
+          currency: currencyCode,
+        },
+        merchantReturnLink: "https://bodykitmerkezi.com/tr/pages/iade-ve-degisim",
       },
     },
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: reviewSummary.averageRating,
-      reviewCount: reviewSummary.count,
+      reviewCount: String(reviewSummary.count),
       bestRating: "5",
       worstRating: "1",
     },

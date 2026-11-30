@@ -237,13 +237,12 @@ const XmlExportPage = () => {
 
   const getFeedUrl = (id: string) => {
     if (typeof window !== "undefined") {
-      const host = window.location.hostname.replace(/^api\./i, "")
+      const host = window.location.hostname.replace(/^api\./i, "").replace(/^www\./i, "")
       if (host && host !== "localhost" && host !== "127.0.0.1") {
-        const wwwHost = host.startsWith("www.") ? host : `www.${host}`
-        return `https://${wwwHost}/export/${id}`
+        return `https://${host}/export/${id}`
       }
     }
-    return `https://www.bodykitmerkezi.com/export/${id}`
+    return `https://bodykitmerkezi.com/export/${id}`
   }
 
   const copyUrl = (url: string) => {

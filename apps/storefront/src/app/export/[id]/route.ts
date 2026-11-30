@@ -24,7 +24,7 @@ export async function GET(
       status: upstream.status,
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
+        "Cache-Control": "no-store, max-age=0",
       },
     })
   } catch (err) {

@@ -149,7 +149,7 @@ export default function QuickCheckoutModal({
        };
 
        try {
-          const savedCoupon = window.localStorage.getItem("bodykitmerkezi_active_coupon") || window.localStorage.getItem("cizgibutik_active_coupon")
+          const savedCoupon = window.localStorage.getItem("bodykitmerkezi_active_coupon")
           if (savedCoupon) {
              setFormData(prev => ({ ...prev, coupon: prev.coupon || savedCoupon }))
           }
@@ -257,7 +257,7 @@ export default function QuickCheckoutModal({
 
         if (finalValue > 0) {
            trackEvent("begin_checkout", {
-              content_ids: mode === "product" && product ? [product.id] : cart?.items?.map((i:any) => i.variant_id) || [],
+              content_ids: mode === "product" && product ? [product.id] : cart?.items?.map((i:any) => i?.product_id || i?.variant?.product_id || i?.id).filter(Boolean) || [],
               content_name: mode === "product" ? product?.title : "Sepet Çoklu Siparişi",
               value: finalValue,
               currency: "TRY"
@@ -360,7 +360,7 @@ export default function QuickCheckoutModal({
            } else {
                // META CONVERSION: Purchase (Sipariş Başarılı)
                trackEvent("purchase", {
-                  content_ids: mode === "product" && product ? [product.id] : cart?.items?.map((i:any) => i.variant_id) || [],
+                  content_ids: mode === "product" && product ? [product.id] : cart?.items?.map((i:any) => i?.product_id || i?.variant?.product_id || i?.id).filter(Boolean) || [],
                   content_name: mode === "product" ? product?.title : "Sepet Çoklu Siparişi",
                   value: finalValue,
                   currency: "TRY"
