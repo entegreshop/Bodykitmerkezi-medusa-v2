@@ -123,7 +123,7 @@ export const listProducts = async ({
     })
 }
 
-async function fetchProductPoolForListing({
+export async function fetchProductPoolForListing({
   queryParams,
   countryCode,
 }: {

@@ -2,7 +2,7 @@ import { Metadata } from "next"
 
 import Hero from "@modules/home/components/hero"
 import CouponBanner from "@modules/home/components/coupon-banner"
-import PromoBanners from "@modules/home/components/promo-banners"
+import VehicleFinderSection from "@modules/home/components/vehicle-finder-section"
 import TrustBadges from "@modules/home/components/trust-badges"
 import CategoryTabs from "@modules/home/components/category-tabs"
 import BrandProductShowcase from "@modules/home/components/brand-product-showcase"
@@ -14,7 +14,9 @@ import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
 import { getDictionary } from "@lib/util/get-dictionary"
 import { getCategoryByHandle } from "@lib/data/categories"
-import { listProducts } from "@lib/data/products"
+import { fetchProductPoolForListing, listProducts } from "@lib/data/products"
+import { buildVehicleFinderTree } from "@lib/util/vehicle-finder"
+import { sortProducts } from "@lib/util/sort-products"
 
 export const metadata: Metadata = {
   title: "BodyKit Merkezi | Türkiye'nin Lider Body Kit & Modifiye Mağazası",
@@ -211,19 +213,29 @@ export default async function Home(props: {
 
   const categoryQuery = searchParams.category || "yeni-gelenler"
 
-  // Always fetch latest products pool for the n11-style Category Tab Carousel & Brand Showcase
-  const latestRes = await listProducts({
-    regionId: region.id,
-    queryParams: {
-      fields: "*variants.calculated_price,*categories,*images",
-      limit: 500,
-      order: "-created_at",
-    },
-  })
-  const allProducts = (latestRes.response.products || []).map(toLightProductCard)
+  // Fetch full catalog pool (90s cached) for Vehicle Finder + Category Tab Carousel & Brand Showcase
+  const catalogPool = await fetchProductPoolForListing({ countryCode }).catch(() => [])
+  let rawPool = catalogPool
+  if (!rawPool || rawPool.length === 0) {
+    const latestRes = await listProducts({
+      regionId: region.id,
+      queryParams: {
+        fields: "*variants.calculated_price,*categories,*images",
+        limit: 500,
+        order: "-created_at",
+      },
+    })
+    rawPool = latestRes.response.products || []
+  }
+
+  const finderTree = buildVehicleFinderTree(rawPool)
+  const bestsellerLightCards = sortProducts(rawPool, "bestsellers")
+    .slice(0, 10)
+    .map(toLightProductCard)
+  const allProducts = rawPool.slice(0, 500).map(toLightProductCard)
 
   let products: any[] = allProducts
-  let count = latestRes.response.count || allProducts.length
+  let count = rawPool.length || allProducts.length
 
   if (
     categoryQuery !== "tumu" &&
@@ -529,8 +541,10 @@ export default async function Home(props: {
         <ProductCarouselBlock key={item.block.id} block={item.block} products={item.products} region={region} />
       ))}
 
-      {/* 2. Campaign Double Bento Banners */}
-      {config?.show_promo_banners !== false && <PromoBanners initialBanners={config?.banners} />}
+      {/* 2. Vehicle Search Engine ("Aracınızı seçin") & Bestsellers Auto/Swipe Slider */}
+      {config?.show_promo_banners !== false && (
+        <VehicleFinderSection products={bestsellerLightCards} finderTree={finderTree} />
+      )}
 
       {/* Banner-Overlaid Category Carousels placed Below Banners */}
       {bannerCarouselsBelowBanners.map((item) => (

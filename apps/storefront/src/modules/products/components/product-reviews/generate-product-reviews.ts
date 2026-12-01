@@ -242,13 +242,8 @@ function buildReviewDate(seed: number, reviewIdx: number): string {
 
 export function getDeterministicProductReviewCount(productKey: string): number {
   const h = hashString(productKey, 0x9e3779b9)
-  const bucket = h % 100
-  // 80% of products have 1 or 2 reviews (42% -> 1 review, 38% -> 2 reviews)
-  if (bucket < 42) return 1
-  if (bucket < 80) return 2
-  // 20% of products have > 3 reviews (4, 5, 6, 7, 8, or 10 reviews)
-  const highCounts = [4, 5, 5, 6, 6, 7, 8, 10]
-  return highCounts[(h >>> 8) % highCounts.length]
+  const counts = [4, 5, 5, 6, 6, 7, 8, 9, 10, 12]
+  return counts[h % counts.length]
 }
 
 function isRedCoverTemplateUrl(url?: string | null): boolean {

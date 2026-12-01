@@ -1,11 +1,73 @@
-import { listProducts } from "@lib/data/products"
+import { fetchProductPoolForListing } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import {
+  extractProductVehicleBrand,
+  normalizeTrSearch,
+  slugifyBrand,
+} from "@lib/util/product-filters"
+import { buildBrandCategoryTabs } from "@lib/util/vehicle-finder"
+import { extractVehicleCompatibility } from "@modules/products/components/product-actions/vehicle-compatibility"
 import { HttpTypes } from "@medusajs/types"
-import Product from "../product-preview"
+import BrandCategoryProducts from "./brand-category-products"
 
 type RelatedProductsProps = {
   product: HttpTypes.StoreProduct
   countryCode: string
+}
+
+function toLightProductCard(p: HttpTypes.StoreProduct): HttpTypes.StoreProduct {
+  return {
+    id: p.id,
+    title: p.title,
+    subtitle: p.subtitle,
+    handle: p.handle,
+    thumbnail: p.thumbnail,
+    images: Array.isArray(p.images)
+      ? p.images.slice(0, 4).map((img: any) => ({ id: img.id, url: img.url } as any))
+      : [],
+    categories: Array.isArray(p.categories)
+      ? p.categories.map((c: any) => ({ id: c.id, name: c.name, handle: c.handle } as any))
+      : [],
+    options: Array.isArray(p.options)
+      ? p.options.map((o: any) => ({
+          id: o.id,
+          title: o.title,
+          values: Array.isArray(o.values)
+            ? o.values.map((v: any) => ({ id: v.id, value: v.value }))
+            : [],
+        }))
+      : [],
+    variants: Array.isArray(p.variants)
+      ? p.variants.map((v: any) => ({
+          id: v.id,
+          title: v.title,
+          sku: v.sku,
+          manage_inventory: v.manage_inventory,
+          allow_backorder: v.allow_backorder,
+          inventory_quantity: v.inventory_quantity,
+          options: Array.isArray(v.options)
+            ? v.options.map((vo: any) => ({
+                id: vo.id,
+                option_id: vo.option_id,
+                value: vo.value,
+              }))
+            : [],
+          calculated_price: v.calculated_price
+            ? {
+                calculated_amount: v.calculated_price.calculated_amount,
+                original_amount: v.calculated_price.original_amount,
+                currency_code: v.calculated_price.currency_code,
+                calculated_price: v.calculated_price.calculated_price
+                  ? {
+                      price_list_type:
+                        v.calculated_price.calculated_price.price_list_type,
+                    }
+                  : undefined,
+              }
+            : undefined,
+        }))
+      : [],
+  } as HttpTypes.StoreProduct
 }
 
 export default async function RelatedProducts({
@@ -18,57 +80,67 @@ export default async function RelatedProducts({
     return null
   }
 
-  // edit this function to define your related products logic
-  const queryParams: HttpTypes.StoreProductListParams = {}
-  if (region?.id) {
-    queryParams.region_id = region.id
+  const currentBrand = extractProductVehicleBrand(product)
+  const currentBrandSlug = currentBrand ? slugifyBrand(currentBrand) : ""
+
+  const pool = await fetchProductPoolForListing({ countryCode }).catch(() => [])
+  const otherProducts = pool.filter((p) => p.id !== product.id)
+
+  let matchedBrandProducts: HttpTypes.StoreProduct[] = []
+
+  if (currentBrandSlug) {
+    matchedBrandProducts = otherProducts.filter((p) => {
+      const pBrand = extractProductVehicleBrand(p)
+      return pBrand && slugifyBrand(pBrand) === currentBrandSlug
+    })
   }
 
-  const categoryIds = product.categories?.map((c) => c.id).filter(Boolean) as string[]
-
-  if (categoryIds && categoryIds.length > 0) {
-    queryParams.category_id = categoryIds
-  } else {
-    // Fallback if no categories are set
-    if (product.collection_id) {
-      queryParams.collection_id = [product.collection_id]
-    }
-    if (product.tags) {
-      queryParams.tag_id = product.tags
-        .map((t) => t.id)
-        .filter(Boolean) as string[]
-    }
-  }
-  queryParams.is_giftcard = false
-
-  const products = await listProducts({
-    queryParams,
-    countryCode,
-  }).then(({ response }) => {
-    return response.products.filter(
-      (responseProduct) => responseProduct.id !== product.id
+  // Fallback to same category or catalog items only if universal/unbranded or 0 brand matches
+  if (matchedBrandProducts.length === 0) {
+    const currentCatIds = new Set((product.categories || []).map((c) => c.id))
+    matchedBrandProducts = otherProducts.filter((p) =>
+      (p.categories || []).some((c) => currentCatIds.has(c.id))
     )
-  })
+    if (matchedBrandProducts.length === 0) {
+      matchedBrandProducts = otherProducts.slice(0, 24)
+    }
+  } else {
+    // Prioritize same-model items at the top while keeping ALL products of the brand
+    const compat = extractVehicleCompatibility(
+      product.title || "",
+      product.description,
+      product.metadata as Record<string, any>
+    )
+    const modelTokens = normalizeTrSearch(compat.brandAndModel)
+      .split(/\s+/)
+      .filter((tk) => tk.length >= 2 && tk !== normalizeTrSearch(currentBrand || ""))
 
-  if (!products.length) {
+    if (modelTokens.length > 0) {
+      matchedBrandProducts.sort((a, b) => {
+        const aTitle = normalizeTrSearch(a.title || "")
+        const bTitle = normalizeTrSearch(b.title || "")
+        const aHits = modelTokens.reduce((acc, tk) => acc + (aTitle.includes(tk) ? 1 : 0), 0)
+        const bHits = modelTokens.reduce((acc, tk) => acc + (bTitle.includes(tk) ? 1 : 0), 0)
+        return bHits - aHits
+      })
+    }
+  }
+
+  if (matchedBrandProducts.length === 0) {
     return null
   }
 
+  const lightBrandProducts = matchedBrandProducts.map(toLightProductCard)
+  const tabs = buildBrandCategoryTabs(lightBrandProducts)
+
   return (
     <div className="product-page-constraint">
-      <div className="flex flex-col items-center text-center mb-16">
-        <h2 className="text-2xl font-bold text-ui-fg-base tracking-wider uppercase">
-          - BENZER ÜRÜNLER -
-        </h2>
-      </div>
-
-      <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8">
-        {products.map((product) => (
-          <li key={product.id}>
-            <Product region={region} product={product} />
-          </li>
-        ))}
-      </ul>
+      <BrandCategoryProducts
+        brandName={currentBrand}
+        products={lightBrandProducts}
+        tabs={tabs}
+        region={region}
+      />
     </div>
   )
 }
