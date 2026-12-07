@@ -115,3 +115,65 @@ Canlı sistemde **yüksek öncelikli güvenlik açıkları** tespit edilip kodda
    - GMC İşletme Bilgileri -> E-posta alanındaki olası yazım hatasını (`info@boykitmerkezi.com` yerine `info@bodykitmerkezi.com` — daha önceki GMC ekran görüntüsünde `boykitmerkezi.com` yazıyordu!) mutlaka düzeltin!
    - GMC'de `Yerel envanter verileri eksik` uyarısı alıyorsanız ve fiziksel mağaza yerel envanter beslemesi kullanmıyorsanız GMC -> Eklentiler'den **Ücretsiz yerel listelemeler** eklentisini kapatın.
    - Tüm canlı URL'ler doğrulandıktan sonra GMC ve Google Ads (`805-292-1311`) üzerinden yeniden inceleme talep edin.
+
+
+---
+
+## 6. Push Öncesi Son Kontroller, Production Build & Commit Kaydı
+
+- **Git Commit SHA:** `a82507559ae7d5a57a0625452578a06da3fbb27b` (`a825075`, branch: `main`, remote: `origin/main`)
+- **25 Dosya Yedeği:** `PASS` — 25/25 değiştirilen dosyanın işlem öncesi yedeği korunmaktadır.
+- **Gizli Anahtar / Veri Taraması:** `PASS` — `git diff` ve yeni dosyalarda 0 API anahtarı, token, şifre veya müşteri verisi tespit edildi.
+- **Backend TypeScript Kontrolü (`tsc --noEmit`):** `PASS` (0 hata).
+- **Backend Production Build (`medusa build`):** `PASS` (`Backend build completed successfully`).
+- **Storefront Production Build (`next build`):** `PASS` (çıkış kodu `0`; mevcut TypeScript uyarıları `next.config.js` içindeki `typescript.ignoreBuildErrors: true` nedeniyle production build işlemini engellememektedir).
+
+### 1.473 / 1.472 Ürün Marka, GTIN, MPN ve `identifier_exists` Doğrulaması
+Canlı Store API (`1.473` ürün; XML feed'de `1.472` geçerli ürün) üzerinden yapılan tarama sonuçları:
+- **Gerçek Ürün Markaları (`metadata.brand` & Başlık Taraması):**
+  - Veritabanındaki `953` üründe `metadata.brand` alanı tamamen **araç üreticisi markalarıyla** (`Volkswagen`, `Honda`, `Opel`, `Seat`, `Ford`, `BMW`, `Togg` vb.) doldurulmuştur (hatta `Togg T10X Ön Lip` üzerinde `Bmw`, `Togg T10X Difüzör` üzerinde `Alfa Romeo` hatalı ataması vardır).
+  - Üçüncü parti gerçek aftermarket marka/dağıtıcı içeren ürünler (`AutoGP`, `Tiger Marketing`, `Duka` veya araç markası dışındaki `metadata.manufacturer`) kendi gerçek markasıyla korunur.
+  - Diğer özel etiketli (private-label) ürünlerde yalnızca `BodyKit Merkezi` kullanılır; OEM otomobil markaları (`Volkswagen`, `Honda`, `Togg`, `BMW` vb.) kesinlikle `<g:brand>` olarak gönderilmez.
+- **GTIN / Barkod (`<g:gtin>`):**
+  - Tüm sahte `869...` üretimi kaldırıldı. Canlı veritabanında yalnızca `1` üründe kayıtlı barkod mevcut olup GS1 Modulo-10 doğrulamasından geçen gerçek barkodlar korunur.
+- **MPN (`<g:mpn>`) ve `<g:identifier_exists>`:**
+  - `955` üründe veritabanında kayıtlı gerçek SKU/MPN değeri korunur ve `<g:mpn>` + `<g:identifier_exists>yes</g:identifier_exists>` olarak gönderilir.
+  - Kayıtlı SKU/MPN veya gerçek GTIN bulunmayan `518` üründe uydurma `BKM-...` MPN üretilmez ve `<g:identifier_exists>no</g:identifier_exists>` olarak bildirilir.
+- **Google Product Category `8227` Doğrulaması:**
+  - Google'ın resmi güncel taksonomisinde (`taxonomy-with-ids.en-US.txt`):
+    `8227` = `Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Frame & Body Parts` (en alt yaprak düğüm).
+  - İlgili 3 ürün (`Volkswagen Golf 6 Rieger Yan Marşpiyel`, `Honda Civic FC5 GC400 Yan Marşpiyel Lip`, `Togg T10X Ön Lip`) için birebir doğru kategoridir.
+- **Ürün Kimlikleri, SKU, Stok, Fiyat ve URL Koruması:** `PASS` — Veritabanında hiçbir ürün ID, SKU, stok, fiyat veya handle değiştirilmemiştir.
+- **Gerçek Değerlendirmeler:** `PASS` — Sentetik değerlendirmeler kaldırılmış, `/store/product-reviews` üzerindeki gerçek müşteri yorumları korunmuştur.
+
+---
+
+## 7. Web Sitesindeki 1.472 Ürün ile Merchant Center'daki 57 Ürün Farkının Nedeni
+
+Canlı katalog (`1.473` Store API ürünü / `1.472` XML feed ürünü) ile Google Merchant Center'daki `57` ürün arasındaki fark incelenmiştir. **Hiçbir ürün otomatik olarak Merchant Center'a yüklenmemiştir.**
+
+Tespit edilen 3 temel neden:
+1. **Merchant Center Otomatik Web Tarama ("Products found on your website") Kısıtı:**
+   - İşaretlenen 3 Vehicles Policy ürünü ve `Opel Astra J Rieger Ön Ek` ürünlerinin kategorisi boş (`cats: []`), ana sayfada bağlantısı yok (`onHome: false`) ve farklı içe aktarma tarihlerinden (`2026-11-16` ve `2026-11-20`) gelmektedir.
+   - Bu durum, GMC'nin ürünleri tek bir kategoriden değil, önceden yavaşlayan (`18–25 sn` timeout) `sitemap.xml` ve otomatik web tarama (`Storebot-Google`) üzerinden kısmi olarak keşfettiğini göstermektedir.
+2. **XML Feed Zaman Aşımı (20+ sn Timeout):**
+   - `api.bodykitmerkezi.com/xml/9d6ccd92-9415-47c5-bf3c-854444433122` ("Google Merchant Tüm Ürünler") uç noktası soğuk istekte `20+ saniye` sürerek zaman aşımına uğramaktaydı. Bu nedenle zamanlanmış XML beslemesi GMC tarafından sağlıklı çekilememiştir. (`a825075` commit'inde 2 dakikalık bellek içi XML önbellekleme eklendi.)
+3. **Hesap Düzeyi Misrepresentation Askıya Alması:**
+   - Hesap düzeyinde `Misrepresentation` uyarısı aktif olduğunda Google yeni ürün taramasını ve feed genişletmesini durdurur.
+
+- **57 GMC Ürününün Birebir Canlı Karşılaştırması:** `NOT VERIFIED (GMC API erişimi olmadan)` — Bu çalışma ortamında Google Merchant Center API kimlik bilgisi bulunmadığından 57 ürünün tam `offerId` listesi GMC'den canlı çekilememiştir; ancak bilinen 5 işaretli ürünün (`Golf 6 Yan Marşpiyel`, `Civic FC5 Yan Marşpiyel Lip`, `Togg T10X Ön Lip`, `Hyundai Accent Era Bagaj Havuzu`, `Opel Astra J Rieger Ön Ek`) tamamı ve 1.472 ürünlük canlı XML beslemesi birebir doğrulanmıştır.
+
+---
+
+## 8. Coolify Deployment ve 18 Maddelik Canlı Test Durumu
+
+- **Push Zamanı:** `a825075` `origin/main`'e başarıyla gönderildi.
+- **Canlı Kontrol (Push + 6 dk):**
+  - `https://api.bodykitmerkezi.com/uploads/payment-settings.json` hâlâ `HTTP 200` döndürmektedir (yeni backend build'i henüz canlıya geçmemiş).
+  - `https://bodykitmerkezi.com/tr/pages/on-bilgilendirme-formu` hâlâ `HTTP 404` döndürmektedir (yeni storefront build'i henüz canlıya geçmemiş).
+- **18 Maddelik Post-Deploy Canlı Test Paketi Durumu:** `NOT VERIFIED (Coolify deploy bekleniyor)` — Coolify panelinde backend ve storefront servislerinin `a825075` sürümüne deploy edilmesinin ardından hazır bekleyen 18 maddelik test paketi (`run_live_18_tests.mjs`) doğrudan çalıştırılacaktır.
+
+### Zorunlu Güvenlik Hatırlatması (Deploy Sonrası Hemen Yapılmalı)
+1. **PayTR `merchant_key` ve `merchant_salt`:** Daha önce `/uploads/payment-settings.json` ve `/store/payment-settings` üzerinden açıkça erişilebilir olduğu için Coolify deploy sonrasında **derhal PayTR panelinden yenilenmelidir**.
+2. **Meta CAPI `access_token`:** Daha önce `/store/pixel-settings` üzerinden dışarıya açık döndüğü için **Meta Events Manager üzerinden derhal yenilenmelidir**.
+3. **Google Ads (`805-292-1311`) & Merchant Center (`5682086125`):** Otomatik itiraz gönderilmemiştir. Coolify deploy + 18 canlı test tamamlanıp onayınız alınmadan GMC/Google Ads inceleme talebi yapılmamalıdır. Google Ads hesap geçmişine bağlı askıya alma kararları için onay garantisi verilemez.
