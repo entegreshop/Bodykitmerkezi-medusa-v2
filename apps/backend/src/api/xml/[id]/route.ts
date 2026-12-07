@@ -1,7 +1,7 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Modules, QueryContext } from "@medusajs/framework/utils"
 import { getXmlFeeds, XmlFeedConfig } from "../../admin/xml-export/route"
-import { readCatalogState, BrandItem, ProductTagItem } from "../../admin/catalog-operations/route"
+import { readCatalogState, ProductTagItem } from "../../admin/catalog-operations/route"
 
 const KNOWN_CAR_BRANDS = [
   "Volkswagen",
@@ -26,6 +26,7 @@ const KNOWN_CAR_BRANDS = [
   "Kia",
   "Nissan",
   "Citroen",
+  "Citroën",
   "Volvo",
   "Mini",
   "Mitsubishi",
@@ -39,8 +40,254 @@ const KNOWN_CAR_BRANDS = [
   "Subaru",
   "Jeep",
   "Chery",
+  "BYD",
   "MG",
 ]
+
+const CAR_BRAND_MODEL_HINTS: Array<{ brand: string; rx: RegExp }> = [
+  { brand: "Volkswagen", rx: /\b(volkswagen|vw|golf|passat|jetta|scirocco|polo|tiguan|arteon|caddy|transporter|caravelle|amarok|touareg|bora)\b/i },
+  { brand: "BMW", rx: /\b(bmw|f10|f20|f22|f30|f32|f36|f40|f80|e36|e39|e46|e60|e90|e92|g20|g30|m3|m4|m5)\b/i },
+  { brand: "Mercedes-Benz", rx: /\b(mercedes|amg|w176|w177|w204|w205|w206|w211|w212|w213|w447|c180|c200|e180|e200|e250|cla|vito|sprinter)\b/i },
+  { brand: "Honda", rx: /\b(honda|civic|fc5|fb7|fd6|fe1|fk2|fk8|ies|vtec|vtec2|accord|cr-v|crv|jazz)\b/i },
+  { brand: "Ford", rx: /\b(ford|focus|fiesta|mondeo|kuga|ranger|courier|tourneo|connect|custom|transit|mustang|puma)\b/i },
+  { brand: "Hyundai", rx: /\b(hyundai|hyundaı|accent|admire|era|blue|i10|ı10|i20|ı20|i30|ı30|elantra|tucson|ix35|bayon|kona|getz)\b/i },
+  { brand: "Opel", rx: /\b(opel|astra|insignia|corsa|vectra|mokka|grandland|crossland)\b/i },
+  { brand: "Renault", rx: /\b(renault|megane|clio|fluence|symbol|taliant|talisman|captur|kadjar|austral|kangoo|trafic|laguna)\b/i },
+  { brand: "Peugeot", rx: /\b(peugeot|106|206|207|208|301|307|308|407|408|508|2008|3008|5008|rifter|partner)\b/i },
+  { brand: "Seat", rx: /\b(seat|leon|ibiza|toledo|ateca|arona)\b/i },
+  { brand: "Audi", rx: /\b(audi|a1|a3|a4|a5|a6|a7|q2|q3|q5|q7|rs3|rs4|rs5|rs6|s3|s4)\b/i },
+  { brand: "Fiat", rx: /\b(fiat|egea|linea|punto|bravo|doblo|fiorino|tipo|tempra)\b/i },
+  { brand: "Toyota", rx: /\b(toyota|corolla|auris|yaris|c-hr|chr|hilux|rav4|avensis)\b/i },
+  { brand: "Skoda", rx: /\b(skoda|octavia|superb|fabia|scala|kamiq|karoq|kodiaq|rapid)\b/i },
+  { brand: "Dacia", rx: /\b(dacia|duster|sandero|stepway|lodgy|dokker|logan|jogger)\b/i },
+  { brand: "Kia", rx: /\b(kia|cerato|ceed|sportage|rio|picanto|stonic|sorento)\b/i },
+  { brand: "Citroen", rx: /\b(citroen|citroën|c-elysee|c\s*elysee|c3|c4|c5|berlingo)\b/i },
+  { brand: "Nissan", rx: /\b(nissan|qashqai|juke|micra|navara|x-trail|pulsar)\b/i },
+  { brand: "Cupra", rx: /\b(cupra|formentor)\b/i },
+  { brand: "Chevrolet", rx: /\b(chevrolet|cruze|aveo|captiva|camaro)\b/i },
+  { brand: "Mitsubishi", rx: /\b(mitsubishi|lancer|l200|asx|outlander)\b/i },
+  { brand: "Volvo", rx: /\b(volvo|s40|s60|s80|s90|v40|xc60|xc90)\b/i },
+  { brand: "Mini", rx: /\b(mini\s*cooper|cooper\s*s|countryman)\b/i },
+  { brand: "Mazda", rx: /\b(mazda|cx-5)\b/i },
+  { brand: "Porsche", rx: /\b(porsche|cayenne|macan|panamera|taycan)\b/i },
+  { brand: "Range Rover", rx: /\b(range\s*rover|land\s*rover|evoque|velar)\b/i },
+  { brand: "Alfa Romeo", rx: /\b(alfa\s*romeo|giulietta|giulia|159|mito)\b/i },
+  { brand: "Jeep", rx: /\b(jeep|renegade|compass|wrangler|cherokee)\b/i },
+  { brand: "Chery", rx: /\b(chery|omoda|tiggo)\b/i },
+  { brand: "Tesla", rx: /\b(tesla|model\s*y|model\s*3)\b/i },
+  { brand: "Togg", rx: /\b(togg|t10x)\b/i },
+  { brand: "BYD", rx: /\b(byd|seal\s*u)\b/i },
+  { brand: "MG", rx: /\b(mg4|mg\s*hs)\b/i },
+]
+
+const PRESERVED_AUTOMOTIVE_ACRONYMS = new Set([
+  "BMW",
+  "VW",
+  "AMG",
+  "GTI",
+  "GTD",
+  "GTE",
+  "GLI",
+  "RS",
+  "RS3",
+  "RS4",
+  "RS5",
+  "RS6",
+  "RS7",
+  "S3",
+  "S4",
+  "S5",
+  "S6",
+  "S8",
+  "A1",
+  "A3",
+  "A4",
+  "A5",
+  "A6",
+  "A7",
+  "A8",
+  "Q2",
+  "Q3",
+  "Q5",
+  "Q7",
+  "Q8",
+  "8P",
+  "8V",
+  "8Y",
+  "B5",
+  "B6",
+  "B7",
+  "B8",
+  "B8.5",
+  "B9",
+  "MK1",
+  "MK2",
+  "MK2.5",
+  "MK3",
+  "MK3.5",
+  "MK4",
+  "MK5",
+  "MK6",
+  "MK7",
+  "MK7.5",
+  "MK8",
+  "F10",
+  "F20",
+  "F22",
+  "F30",
+  "F32",
+  "F36",
+  "F40",
+  "F80",
+  "F82",
+  "F90",
+  "G20",
+  "G22",
+  "G26",
+  "G30",
+  "G80",
+  "G82",
+  "E30",
+  "E36",
+  "E39",
+  "E46",
+  "E60",
+  "E90",
+  "E92",
+  "E93",
+  "LCI",
+  "M3",
+  "M4",
+  "M5",
+  "X1",
+  "X3",
+  "X5",
+  "X6",
+  "X7",
+  "W176",
+  "W177",
+  "W204",
+  "W205",
+  "W206",
+  "W211",
+  "W212",
+  "W213",
+  "W447",
+  "C117",
+  "C118",
+  "CLA",
+  "CLS",
+  "GLA",
+  "GLC",
+  "GLE",
+  "C180",
+  "C200",
+  "E180",
+  "E200",
+  "E250",
+  "FC5",
+  "FB7",
+  "FD6",
+  "FE1",
+  "FE",
+  "FK2",
+  "FK8",
+  "IES",
+  "VTEC",
+  "VTEC2",
+  "ES7",
+  "CRV",
+  "CR-V",
+  "CS",
+  "GC400",
+  "R20",
+  "R400",
+  "RR",
+  "TT",
+  "FR",
+  "5F",
+  "1P",
+  "6J",
+  "6L",
+  "AW",
+  "6R",
+  "6C",
+  "HB",
+  "SUV",
+  "MPV",
+  "SW",
+  "CC",
+  "GT",
+  "GTR",
+  "GT-R",
+  "OPC",
+  "ST",
+  "VRS",
+  "T5",
+  "T6",
+  "T7",
+  "T10X",
+  "BYD",
+  "MG",
+  "MG4",
+  "HS",
+  "CHR",
+  "C-HR",
+  "RAV4",
+  "IX35",
+  "L200",
+  "ASX",
+  "ABS",
+  "PP",
+  "TPE",
+  "3D",
+  "4D",
+  "5D",
+  "LED",
+  "SMD",
+  "OEM",
+  "PSM",
+  "DTM",
+  "CSL",
+  "GTS",
+  "F1",
+  "ABT",
+  "TDI",
+  "TSI",
+])
+
+const TITLE_WORD_REPLACEMENTS: Record<string, string> = {
+  plastık: "Plastik",
+  plastik: "Plastik",
+  pıanoblack: "Piano Black",
+  pianoblack: "Piano Black",
+  boyasız: "Boyasız",
+  boyasiz: "Boyasız",
+  boyalı: "Boyalı",
+  boyali: "Boyalı",
+  çift: "Çift",
+  cift: "Çift",
+  sağ: "Sağ",
+  sag: "Sağ",
+  sol: "Sol",
+  autogp: "AutoGP",
+  glı: "GLI",
+  gli: "GLI",
+  hyundaı: "Hyundai",
+  hyundai: "Hyundai",
+  i20: "i20",
+  ı20: "i20",
+  i30: "i30",
+  ı30: "i30",
+  i10: "i10",
+  ı10: "i10",
+  typer: "Type-R",
+  bodykit: "Body Kit",
+  difizör: "Difüzör",
+}
+
+const PART_BOUNDARY_REGEX =
+  /(?:^|\s)(Rieger|GC400|Gc400|Mugen|Modulo|Vorsteiner|Akrapovic|Vortex|Voltex|Aero|Custom|AMG|M\s*Performance|R-Line|GT-R|OPC|RS|ABT|Abt|Body\s*Kit|Ön\s*Ek|Ön\s*Lip|Ön\s*Tampon|Arka\s*Ek|Arka\s*Tampon|Arka\s*Flap|Difüzör|Yan\s*Marşpiyel|Yan\s*Marşbiyel|Marşpiyel|Spoiler|Spoyler|Bagaj\s*Havuzu|Panjur|Ayna\s*Kapağı|Cam\s*Vizörü|Cam\s*Rüzgarlığı|Dış\s*Çıta|Dodik)(?=\s|$|[-(])/i
 
 function toTurkishTitleCase(input: string): string {
   return String(input || "")
@@ -49,65 +296,151 @@ function toTurkishTitleCase(input: string): string {
     .filter(Boolean)
     .map((word) => {
       const lower = word.toLocaleLowerCase("tr-TR")
+      if (TITLE_WORD_REPLACEMENTS[lower]) return TITLE_WORD_REPLACEMENTS[lower]
+      const asciiUpper = word.replace(/İ/g, "I").toUpperCase()
+      if (PRESERVED_AUTOMOTIVE_ACRONYMS.has(asciiUpper)) return asciiUpper
       return lower.charAt(0).toLocaleUpperCase("tr-TR") + lower.slice(1)
     })
     .join(" ")
 }
 
-function inferBrandFromProduct(
-  product: any,
-  catalogBrands: BrandItem[],
-  feedBrand?: string
-): string {
-  const placeholderSet = new Set([
-    "",
-    "tüm kaynaklar",
-    "tum kaynaklar",
-    "hiçbiri seçilmedi",
-    "hicbiri secilmedi",
-    "marka seçilmedi",
-    "marka secilmedi",
-    "varsayılan",
-    "varsayilan",
-    "tümü",
-    "tumu",
-    "xoox",
-    "universal",
-  ])
+function normalizeSingleCoreWord(core: string): string {
+  if (!core) return core
+  const lower = core.toLocaleLowerCase("tr-TR")
+  if (TITLE_WORD_REPLACEMENTS[lower]) {
+    return TITLE_WORD_REPLACEMENTS[lower]
+  }
+  const asciiUpper = core.replace(/İ/g, "I").toUpperCase()
+  if (PRESERVED_AUTOMOTIVE_ACRONYMS.has(asciiUpper)) {
+    return asciiUpper
+  }
+  const lettersOnly = core.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, "")
+  if (lettersOnly.length === 0) return core
 
-  if (product?.id && Array.isArray(catalogBrands)) {
-    const matchedCatalogBrand = catalogBrands.find(
-      (b) =>
-        b.active !== false &&
-        Array.isArray(b.product_ids) &&
-        b.product_ids.includes(product.id) &&
-        !placeholderSet.has(String(b.name || "").trim().toLocaleLowerCase("tr-TR"))
-    )
-    if (matchedCatalogBrand?.name) {
-      return matchedCatalogBrand.name.trim()
+  const isAllUpper =
+    lettersOnly.length >= 2 &&
+    lettersOnly === lettersOnly.toLocaleUpperCase("tr-TR") &&
+    lettersOnly !== lettersOnly.toLocaleLowerCase("tr-TR")
+
+  const isAllLower =
+    lettersOnly.length >= 2 &&
+    lettersOnly === lettersOnly.toLocaleLowerCase("tr-TR") &&
+    lettersOnly !== lettersOnly.toLocaleUpperCase("tr-TR")
+
+  if (isAllUpper || isAllLower) {
+    return lower.charAt(0).toLocaleUpperCase("tr-TR") + lower.slice(1)
+  }
+  return core
+}
+
+function normalizeTokenPreservePunctuation(token: string): string {
+  const m = token.match(/^([([{"']*)(.*?)([)\]}"',.:;]*)$/)
+  if (!m) return token
+  const [, prefix, core, suffix] = m
+  if (!core) return token
+
+  if (core.includes("-") && !PRESERVED_AUTOMOTIVE_ACRONYMS.has(core.toUpperCase())) {
+    const subParts = core.split("-").map((sp) => normalizeSingleCoreWord(sp))
+    return `${prefix}${subParts.join("-")}${suffix}`
+  }
+
+  return `${prefix}${normalizeSingleCoreWord(core)}${suffix}`
+}
+
+export function normalizeGmcProductTitle(rawTitle: string, hasVehicleBrand: boolean): string {
+  let cleaned = String(rawTitle || "")
+    .replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\uFE0F]/g, " ")
+    .replace(/\bArka-difizör-bodykit-ek-karlık\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+
+  cleaned = cleaned.replace(/\(Plastik\s+(?=\d)/gi, "(Plastik) ")
+
+  let result = cleaned
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(normalizeTokenPreservePunctuation)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim()
+
+  if (hasVehicleBrand && !/\b(uyumlu|için|icin|evrensel|universal)\b/i.test(result)) {
+    const boundaryMatch = result.match(PART_BOUNDARY_REGEX)
+    if (boundaryMatch && boundaryMatch.index && boundaryMatch.index > 3) {
+      const before = result.slice(0, boundaryMatch.index).trim()
+      const after = result.slice(boundaryMatch.index).trim()
+      result = `${before} Uyumlu ${after}`
+    } else {
+      result = `${result} (Oto Aksesuar)`
     }
   }
 
-  const metaBrand = String(product?.metadata?.brand || "").trim()
-  if (metaBrand && !placeholderSet.has(metaBrand.toLocaleLowerCase("tr-TR"))) {
-    return metaBrand === "Mercedes" ? "Mercedes-Benz" : metaBrand
-  }
+  return result.slice(0, 150).trim()
+}
 
-  const titleLower = String(product?.title || "").toLocaleLowerCase("tr-TR")
+function inferCompatibleCarBrand(product: any): string | null {
+  const title = String(product?.title || "")
+  if (/\b(evrensel|universal)\b/i.test(title)) {
+    return null
+  }
+  for (const rule of CAR_BRAND_MODEL_HINTS) {
+    if (rule.rx.test(title)) {
+      return rule.brand
+    }
+  }
   for (const b of KNOWN_CAR_BRANDS) {
-    if (titleLower.includes(b.toLocaleLowerCase("tr-TR"))) {
-      return b === "Mercedes" ? "Mercedes-Benz" : b
+    if (title.toLocaleLowerCase("tr-TR").includes(b.toLocaleLowerCase("tr-TR"))) {
+      return b === "Mercedes" ? "Mercedes-Benz" : b === "Citroën" ? "Citroen" : b
+    }
+  }
+  return null
+}
+
+const KNOWN_AFTERMARKET_BRANDS: Array<{ name: string; rx: RegExp }> = [
+  { name: "AutoGP", rx: /\bautogp\b/i },
+  { name: "Tiger Marketing", rx: /\btiger\s+marketing\b/i },
+  { name: "Duka", rx: /\bduka\b/i },
+]
+
+const NON_BRAND_PLACEHOLDERS = /^(marka seçilmedi|tümü|varsayılan|xoox|universal|üniversal|belirtilmemiş|genel|focus|alfa)$/i
+
+/**
+ * Google Merchant Center Brand Policy for Aftermarket Auto Parts:
+ * - Preserve genuine third-party aftermarket manufacturer brands (e.g. AutoGP, Tiger Marketing, Duka, or explicit metadata.manufacturer).
+ * - Do NOT submit OEM vehicle makes (Volkswagen, Honda, Togg, BMW, etc.) as <g:brand> for non-OEM aftermarket parts.
+ * - Use "BodyKit Merkezi" only for private-label BodyKit Merkezi products; put vehicle compatibility in title & product_detail.
+ */
+function resolveCompliantPartBrand(product: any, feedSource?: string): string {
+  const isCarMake = (val: string) =>
+    KNOWN_CAR_BRANDS.some((cb) => cb.toLocaleLowerCase("tr-TR") === val.toLocaleLowerCase("tr-TR"))
+
+  const metaCandidates = [
+    product?.metadata?.manufacturer,
+    product?.metadata?.part_brand,
+    product?.metadata?.brand,
+  ]
+  for (const raw of metaCandidates) {
+    const val = String(raw || "").trim()
+    if (val && !NON_BRAND_PLACEHOLDERS.test(val) && !isCarMake(val)) {
+      return val
     }
   }
 
-  if (feedBrand && !placeholderSet.has(feedBrand.trim().toLocaleLowerCase("tr-TR"))) {
-    return feedBrand.trim()
+  const title = String(product?.title || "")
+  for (const ab of KNOWN_AFTERMARKET_BRANDS) {
+    if (ab.rx.test(title)) {
+      return ab.name
+    }
   }
 
+  const cleanedSource = String(feedSource || "").trim()
+  if (cleanedSource && !NON_BRAND_PLACEHOLDERS.test(cleanedSource) && !isCarMake(cleanedSource)) {
+    return cleanedSource
+  }
   return "BodyKit Merkezi"
 }
 
-function inferCompatibleVehicleLabel(product: any, brand: string): string {
+function inferCompatibleVehicleLabel(product: any, compatibleCarBrand: string | null): string {
   const metaCompat = String(
     product?.metadata?.compatible_vehicle ||
       product?.metadata?.vehicle ||
@@ -122,28 +455,10 @@ function inferCompatibleVehicleLabel(product: any, brand: string): string {
   if (yearMatch) {
     return `${words} (${yearMatch[1]})`.slice(0, 90)
   }
-  if (brand && brand !== "BodyKit Merkezi") {
-    return `${brand} Uyumlu Özel Kalıp`
+  if (compatibleCarBrand) {
+    return `${compatibleCarBrand} Uyumlu Özel Kalıp`
   }
-  return "Araca Özel Birebir Uyum"
-}
-
-function generateValidEan13(seed: string): string {
-  let hash = 2166136261
-  for (let i = 0; i < seed.length; i++) {
-    hash ^= seed.charCodeAt(i)
-    hash = Math.imul(hash, 16777619)
-  }
-  const nineDigits = String(Math.abs(hash) % 1000000000).padStart(9, "0")
-  const base12 = `869${nineDigits}`
-
-  let sum = 0
-  for (let i = 0; i < 12; i++) {
-    const digit = Number(base12[i])
-    sum += i % 2 === 0 ? digit : digit * 3
-  }
-  const checkDigit = (10 - (sum % 10)) % 10
-  return `${base12}${checkDigit}`
+  return "Araca Özel / Üniversal Oto Aksesuar"
 }
 
 function isRedCoverTemplateUrl(url?: string | null): boolean {
@@ -165,13 +480,38 @@ function isRedCoverTemplateUrl(url?: string | null): boolean {
   return false
 }
 
-function resolveGoogleProductCategory(catName: string, title: string): string {
+/**
+ * Official Google Product Taxonomy Numeric IDs (verified against taxonomy-with-ids.en-US.txt):
+ * - 8227: Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Frame & Body Parts
+ * - 908:  Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Exhaust
+ * - 8232: Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Carpet & Upholstery
+ * - 3318: Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Lighting
+ * - 2642: Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Mirrors
+ * - 2534: Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Window Parts & Accessories
+ */
+function resolveGoogleProductCategoryId(catName: string, title: string): string {
   const text = `${catName || ""} ${title || ""}`.toLocaleLowerCase("tr-TR")
   if (text.includes("egzoz")) {
-    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Exhaust"
+    return "908"
   }
   if (text.includes("bagaj havuzu") || text.includes("paspas")) {
-    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Interior Fittings"
+    return "8232"
+  }
+  if (
+    text.includes("ayna kapağı") ||
+    text.includes("ayna kapagi") ||
+    text.includes("yarasa ayna")
+  ) {
+    return "2642"
+  }
+  if (
+    text.includes("cam vizör") ||
+    text.includes("cam vizor") ||
+    text.includes("rüzgarlık") ||
+    text.includes("ruzgarlik") ||
+    text.includes("moonvisor")
+  ) {
+    return "2534"
   }
   if (
     text.includes("sis") ||
@@ -181,9 +521,9 @@ function resolveGoogleProductCategory(catName: string, title: string): string {
     text.includes("aydınlatma") ||
     text.includes("reflektör")
   ) {
-    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Electronics > Motor Vehicle Lighting"
+    return "3318"
   }
-  return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Frame & Body Parts"
+  return "8227"
 }
 
 function resolveFacebookProductCategory(catName: string, title: string): string {
@@ -200,37 +540,41 @@ function resolveFacebookProductCategory(catName: string, title: string): string 
 function inferSpecificSubType(catName: string, title: string): string {
   const t = `${title || ""}`.toLocaleLowerCase("tr-TR")
   if (t.includes("komple body kit") || t.includes("body kit") || t.includes("bodykit")) {
-    return "Komple Body Kit Seti"
+    return "Komple Body Kit Aksesuar Seti"
+  }
+  // Check side skirts BEFORE generic 'lip' so "Yan Marşpiyel Lip" is accurately typed as Side Skirt
+  if (t.includes("marşpiyel") || t.includes("marspiyel") || t.includes("marşbiyel")) {
+    return "Yan Marşpiyel & Marşpiyel Eki"
   }
   if (t.includes("ön tampon") || t.includes("on tampon")) return "Ön Tampon & Ek Parçaları"
-  if (t.includes("arka tampon")) return "Arka Tampon & Difüzör"
+  if (t.includes("arka tampon") && !t.includes("difüzör")) return "Arka Tampon & Ek Parçaları"
   if (t.includes("ön ek") || t.includes("on ek") || t.includes("ön lip") || t.includes("lip") || t.includes("splitter")) {
-    return "Ön Ek (Lip) & Splitter"
+    return "Ön Tampon Eki (Lip) & Splitter"
   }
   if (t.includes("difüzör") || t.includes("difuzor") || t.includes("difizör")) {
-    return "Arka Tampon Difüzör"
+    return "Arka Tampon Difüzörü"
   }
-  if (t.includes("marşpiyel") || t.includes("marspiyel")) return "Yan Marşpiyel Takımı"
   if (t.includes("spoiler") || t.includes("spoyler") || t.includes("bagaj üstü")) {
-    return "Spoiler & Bagaj Üstü Kanat"
+    return "Bagaj Üstü & Tavan Spoiler"
   }
   if (t.includes("panjur") || t.includes("böbrek")) return "Ön Panjur & Izgara"
   if (t.includes("ayna kapağı") || t.includes("ayna kapagi") || t.includes("yarasa ayna")) {
     return "Yarasa & Spor Ayna Kapağı"
   }
-  if (t.includes("cam rüzgarlığı") || t.includes("rüzgarlık") || t.includes("ruzgarlik")) {
-    return "Cam & Kaput Rüzgarlığı"
+  if (t.includes("cam rüzgarlığı") || t.includes("rüzgarlık") || t.includes("ruzgarlik") || t.includes("vizör")) {
+    return "Cam Vizörü & Rüzgarlık"
   }
   if (t.includes("bagaj havuzu")) return "3D Araca Özel Bagaj Havuzu"
-  if (t.includes("egzoz")) return "Spor Egzoz Ucu & Çıkışı"
+  if (t.includes("egzoz")) return "Spor Egzoz Ucu Aksesuarı"
   if (t.includes("far") || t.includes("stop") || t.includes("sis")) return "Oto Far & Stop Aydınlatma"
   if (t.includes("dodik") || t.includes("çamurluk")) return "Çamurluk Dodik & Kabartma"
+  if (t.includes("flap")) return "Tampon & Bagaj Flap Aksesuarı"
   if (catName && catName !== "Araç Body Kit & Oto Aksesuar") return toTurkishTitleCase(catName)
-  return "Oto Dış Modifiye & Body Kit"
+  return "Oto Dış Gövde Modifiye Aksesuarı"
 }
 
 function buildRichProductType(product: any, catLabel: string, subType: string): string {
-  const segments: string[] = ["Oto Modifiye & Body Kit"]
+  const segments: string[] = ["Oto Yedek Parça & Dış Modifiye Aksesuarları"]
   const parentCatName = product?.categories?.[0]?.parent_category?.name
   if (
     parentCatName &&
@@ -322,32 +666,44 @@ function inferFeatureLabel(title: string, desc: string): string {
     features.push("Fırın Boyaya Hazır Yüzey")
   }
   if (text.includes("birebir") || text.includes("uyumlu") || text.includes("oem")) {
-    features.push("OEM Kalıp Birebir Uyum")
+    features.push("Birebir Kalıp Uyumlu Aksesuar")
   }
   if (text.includes("çift çıkış") || text.includes("4 çıkış")) {
     features.push("Spor Difüzör Çıkışlı")
   }
   if (features.length >= 2) return `${features[0]} & ${features[1]}`
   if (features.length === 1) return `${features[0]} & Kolay Montaj`
-  return "Araca Özel Kalıp & Kolay Montaj"
+  return "Araca Özel Kalıp Oto Aksesuar"
 }
 
-function cleanProductDescription(raw: string, fallbackTitle: string, vehicleLabel: string): string {
+function cleanProductDescription(
+  raw: string,
+  cleanTitle: string,
+  vehicleLabel: string,
+  subType: string
+): string {
   const base = String(raw || "")
     .replace(/src="data:image\/[^"]+"/gi, "")
+    .replace(/[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\uFE0F]/g, " ")
     .replace(/<br\s*\/?>/gi, " | ")
     .replace(/<\/p>|<\/li>|<\/div>/gi, " | ")
     .replace(/<[^>]+>/g, " ")
     .replace(/={2,}/g, " : ")
     .replace(/-{3,}/g, " - ")
     .replace(/:{2,}/g, ": ")
-    .replace(/([a-zçğıöşü)])([A-ZÇĞİÖŞÜ])/g, "$1. $2")
+    // Protect BodyKit brand name before splitting concatenated sentences
+    .replace(/Body\.\s*Kit/gi, "BodyKit")
     .replace(/\s*\|\s*(\|\s*)+/g, " | ")
     .replace(/\s+/g, " ")
     .trim()
 
+  const accessoryDisambiguator = `Ürün Türü: ${subType} (Komple motorlu taşıt satışı değildir; yalnızca ${vehicleLabel} için üretilmiş oto dış gövde aksesuar parçasıdır).`
+
   if (!base || base.length < 25) {
-    return `${fallbackTitle} - ${vehicleLabel} için birebir kalıpta üretilmiş 1. sınıf oto dış modifiye ve body kit parçası. BodyKit Merkezi güvencesiyle sigortalı sevkiyat ve 14 gün iade garantisi.`
+    return `${cleanTitle} - ${accessoryDisambiguator} BodyKit Merkezi güvencesiyle ücretsiz standart kargo ve 14 gün iade garantisi.`
+  }
+  if (!/komple motorlu taşıt|oto dış gövde aksesuar/i.test(base)) {
+    return `${base} | ${accessoryDisambiguator}`.slice(0, 4800)
   }
   return base.slice(0, 4800)
 }
@@ -356,6 +712,7 @@ function buildRichHtmlDescription(
   title: string,
   cleanDesc: string,
   vehicleLabel: string,
+  subType: string,
   material: string,
   colorStr: string
 ): string {
@@ -363,10 +720,11 @@ function buildRichHtmlDescription(
     `<p><strong>${escapeXml(title)}</strong></p>` +
     `<p>${escapeXml(cleanDesc)}</p>` +
     `<ul>` +
-    `<li><strong>Uyumlu Araç:</strong> ${escapeXml(vehicleLabel)}</li>` +
-    `<li><strong>Malzeme Kalitesi:</strong> ${escapeXml(material)}</li>` +
+    `<li><strong>Ürün Kategorisi:</strong> ${escapeXml(subType)} (Oto Yedek Parça / Gövde Aksesuarı)</li>` +
+    `<li><strong>Uyumlu Araç Modeli:</strong> ${escapeXml(vehicleLabel)}</li>` +
+    `<li><strong>Malzeme Yapısı:</strong> ${escapeXml(material)}</li>` +
     `<li><strong>Yüzey / Renk:</strong> ${escapeXml(colorStr)}</li>` +
-    `<li><strong>Teslimat &amp; Güvence:</strong> Sigortalı Hızlı Kargo (1-3 İş Günü) - 14 Gün Kolay İade &amp; Değişim</li>` +
+    `<li><strong>Kargo &amp; İade:</strong> Ücretsiz Standart Kargo (1-3 İş Günü) - 14 Gün Cayma ve İade Hakkı</li>` +
     `</ul>`
   )
 }
@@ -378,18 +736,29 @@ function buildProductHighlights(
   colorStr: string
 ): string[] {
   const highlights = [
-    `${vehicleLabel} ile sıfıra sıfır birebir OEM kalıp uyumu`,
-    `Parça Tipi: ${subType} - Darbeye dayanıklı esnek yapı`,
+    `Ürün Tipi: ${subType} - Araca uyumlu oto dış modifiye aksesuar parçası`,
+    `Uyumlu Araç: ${vehicleLabel} şasi ve tampon kavislerine birebir kalıp uyumu`,
     `Malzeme Kalitesi: ${material} | Yüzey: ${colorStr}`,
-    "Saat 15:00'e kadar verilen siparişlerde hızlı ve sigortalı kargo sevkiyatı",
-    "BodyKit Merkezi güvencesiyle 14 gün içerisinde kolay iade ve değişim imkanı",
+    "Ücretsiz standart kargo ile 1-3 iş gününde sigortalı sevkiyat",
+    "6502 sayılı Kanun kapsamında 14 gün içerisinde cayma ve iade hakkı",
   ]
   return highlights.map((h) => h.slice(0, 150))
 }
 
+function resolveProductAvailability(product: any): "in stock" | "out of stock" {
+  const variants = Array.isArray(product?.variants) ? product.variants : []
+  if (variants.length === 0) return "in stock"
+  const anyInStock = variants.some(
+    (v: any) =>
+      !v?.manage_inventory ||
+      Boolean(v?.allow_backorder) ||
+      Number(v?.inventory_quantity ?? 1) > 0
+  )
+  return anyInStock ? "in stock" : "out of stock"
+}
+
 function normalizeMinorCurrencyToTry(rawAmount: number): number {
   if (!Number.isFinite(rawAmount) || rawAmount <= 0) return 0
-  // Medusa V2 stores TRY amounts in minor units (kuruş: 1 TL = 100 kuruş), matching storefront convertToLocale(amount / 100)
   return Math.round((rawAmount / 100) * 100) / 100
 }
 
@@ -414,7 +783,6 @@ function resolveExactProductPricing(
   }> = []
 
   for (const variant of product?.variants || []) {
-    // 1. Primary: Official Medusa V2 calculated_price (100% identical to Storefront getProductPrice)
     const cp = variant?.calculated_price
     if (cp && Number(cp.calculated_amount) > 0) {
       const calcVal = normalizeMinorCurrencyToTry(Number(cp.calculated_amount))
@@ -438,7 +806,6 @@ function resolveExactProductPricing(
       }
     }
 
-    // 2. Fallback: Inspect variant.prices + active Sale PriceList directly
     if (Array.isArray(variant?.prices) && variant.prices.length > 0) {
       const matchingPrices = variant.prices.filter((p: any) => {
         const c = String(p?.currency_code || "").toUpperCase()
@@ -495,7 +862,6 @@ function resolveExactProductPricing(
     }
   }
 
-  // Sort by effective selling price ascending — matches Storefront cheapestPrice()
   candidates.sort((a, b) => a.effective - b.effective)
   const chosen = candidates[0]
 
@@ -562,11 +928,38 @@ function safeCdata(str: string): string {
   return `<![CDATA[${stripped}]]>`
 }
 
+function isValidRealGtin(code: string): boolean {
+  if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false
+  // Verify GS1 Modulo-10 check digit
+  const digits = code.split("").map(Number)
+  const check = digits.pop()!
+  let sum = 0
+  const reversed = digits.reverse()
+  for (let i = 0; i < reversed.length; i++) {
+    sum += reversed[i] * (i % 2 === 0 ? 3 : 1)
+  }
+  const expected = (10 - (sum % 10)) % 10
+  return check === expected
+}
+
+const XML_FEED_CACHE = new Map<string, { xml: string; expiresAt: number }>()
+const XML_FEED_CACHE_TTL_MS = 120_000
+
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   try {
     const id = req.params.id
     if (!id) {
       return res.status(400).json({ error: "Feed ID is required" })
+    }
+
+    const limitQueryKey = req.query?.limit ? String(req.query.limit) : "all"
+    const cacheKey = `${id}:${limitQueryKey}`
+    const bypassCache = req.query?.refresh === "1" || req.query?.nocache === "1"
+    const cached = !bypassCache ? XML_FEED_CACHE.get(cacheKey) : undefined
+    if (cached && cached.expiresAt > Date.now()) {
+      res.setHeader("Content-Type", "application/xml; charset=utf-8")
+      res.setHeader("Cache-Control", "public, max-age=120")
+      return res.send(cached.xml)
     }
 
     let feeds = getXmlFeeds()
@@ -603,7 +996,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     const rawCurr = (feed.currency || "TRY").trim().toUpperCase()
     const isoCurrency = rawCurr === "TL" || rawCurr === "₺" || !rawCurr ? "TRY" : rawCurr
 
-    // Resolve Region ID so Medusa V2 QueryContext computes exact Sale Price List calculated_price
     let targetRegionId: string | undefined
     try {
       const regionModule = req.scope.resolve(Modules.REGION)
@@ -616,7 +1008,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     } catch {}
 
     const catalogState = readCatalogState()
-    const catalogBrands: BrandItem[] = catalogState?.brands || []
     const catalogTags: ProductTagItem[] = catalogState?.tags || []
 
     const query = req.scope.resolve("query")
@@ -722,13 +1113,12 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     xml += `  <channel>\n`
     xml += `    <title>${escapeXml(feed.name || "BodyKit Merkezi")}</title>\n`
     xml += `    <link>${escapeXml(storefrontUrl)}</link>\n`
-    xml += `    <description>${escapeXml(feed.name || "BodyKit Merkezi")} Resmi Ürün Kataloğu</description>\n`
+    xml += `    <description>${escapeXml(feed.name || "BodyKit Merkezi")} Resmi Oto Aksesuar ve Body Kit Kataloğu</description>\n`
 
     filteredProducts.forEach((product: any) => {
       if (!product || !product.handle) return
 
       const pricing = resolveExactProductPricing(product, isoCurrency, profitMarginPct)
-      // Skip products without any valid positive price rather than inventing fake prices
       if (!pricing.effectivePrice || pricing.effectivePrice <= 0) return
 
       const link = `${storefrontUrl}/tr/products/${encodeURIComponent(product.handle)}`
@@ -753,43 +1143,50 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       const additionalImages = finalUrls.slice(1, 11)
 
       const rawTitle = String(product.title || "").trim()
-      const brand = inferBrandFromProduct(product, catalogBrands, feed.product_source)
-      const vehicleLabel = inferCompatibleVehicleLabel(product, brand)
-      const cleanDesc = cleanProductDescription(product.description || "", rawTitle, vehicleLabel)
-
-      const firstVariant = product.variants?.[0]
-      const itemId = String(product.id)
-      const rawSku =
-        String(product.metadata?.sku || firstVariant?.sku || "").trim() ||
-        `BKM-${String(product.id).slice(-8).toUpperCase()}`
-      const itemGroupId = String(product.handle || product.metadata?.sku || product.id).slice(0, 50)
-
-      const existingBarcode = String(
-        firstVariant?.barcode || firstVariant?.ean || firstVariant?.upc || ""
-      ).replace(/[^0-9]/g, "")
-      const gtin =
-        existingBarcode.length === 12 || existingBarcode.length === 13
-          ? existingBarcode
-          : generateValidEan13(String(product.id || product.handle))
+      const compatibleCarBrand = inferCompatibleCarBrand(product)
+      const compliantTitle = normalizeGmcProductTitle(rawTitle, Boolean(compatibleCarBrand))
+      const partBrand = resolveCompliantPartBrand(product, feed.product_source)
+      const vehicleLabel = inferCompatibleVehicleLabel(product, compatibleCarBrand)
 
       let catLabel = "Araç Body Kit & Oto Aksesuar"
       if (Array.isArray(product.categories) && product.categories.length > 0) {
         catLabel = product.categories[0].name || catLabel
       }
 
-      const subType = inferSpecificSubType(catLabel, rawTitle)
+      const subType = inferSpecificSubType(catLabel, compliantTitle)
+      const cleanDesc = cleanProductDescription(
+        product.description || "",
+        compliantTitle,
+        vehicleLabel,
+        subType
+      )
+
+      const firstVariant = product.variants?.[0]
+      const itemId = String(product.id)
+      const storedSku = String(product.metadata?.sku || firstVariant?.sku || "").trim()
+      const hasRealMpn = storedSku.length > 0
+      const itemGroupId = String(product.handle || product.metadata?.sku || product.id).slice(0, 50)
+
+      // Never fabricate synthetic GS1 869 barcodes or synthetic MPNs; emit GTIN/MPN only when real stored identifiers exist
+      const existingBarcode = String(
+        firstVariant?.barcode || firstVariant?.ean || firstVariant?.upc || ""
+      ).replace(/[^0-9]/g, "")
+      const hasRealGtin = isValidRealGtin(existingBarcode)
+      const hasRealIdentifier = hasRealGtin || hasRealMpn
+
       const richProductType = buildRichProductType(product, catLabel, subType)
-      const googleCategory = resolveGoogleProductCategory(catLabel, rawTitle)
-      const fbCategory = resolveFacebookProductCategory(catLabel, rawTitle)
-      const feedColor = inferColorsFromProduct(product, rawTitle, cleanDesc)
-      const material = inferMaterialFromProduct(product, rawTitle, cleanDesc)
-      const featureLabel = inferFeatureLabel(rawTitle, cleanDesc)
+      const googleCategoryId = resolveGoogleProductCategoryId(catLabel, compliantTitle)
+      const fbCategory = resolveFacebookProductCategory(catLabel, compliantTitle)
+      const feedColor = inferColorsFromProduct(product, compliantTitle, cleanDesc)
+      const material = inferMaterialFromProduct(product, compliantTitle, cleanDesc)
+      const featureLabel = inferFeatureLabel(compliantTitle, cleanDesc)
+      const availability = resolveProductAvailability(product)
 
       const customLabel0 = subType
-      const customLabel1 = vehicleLabel
+      const customLabel1 = compatibleCarBrand ? `${compatibleCarBrand} Uyumlu` : "Üniversal Uyum"
       const customLabel2 = pricing.hasDiscount
-        ? `İndirimli (%${pricing.discountPct}) | Hızlı Kargo`
-        : "Sigortalı Hızlı Kargo"
+        ? `İndirimli (%${pricing.discountPct}) | Ücretsiz Kargo`
+        : "Ücretsiz Standart Kargo"
       const customLabel3 = featureLabel
 
       const assignedCatalogTags = catalogTags
@@ -811,9 +1208,10 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
           : material
 
       const richHtmlDesc = buildRichHtmlDescription(
-        rawTitle,
+        compliantTitle,
         cleanDesc,
         vehicleLabel,
+        subType,
         material,
         feedColor
       )
@@ -821,13 +1219,12 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
       const priceString = `${pricing.regularPrice.toFixed(2)} ${isoCurrency}`
       const salePriceString = `${pricing.effectivePrice.toFixed(2)} ${isoCurrency}`
-
       const videoUrl = String(product.metadata?.video_url || product.metadata?.video || "").trim()
 
       xml += `    <item>\n`
       xml += `      <g:id>${escapeXml(itemId)}</g:id>\n`
       xml += `      <g:item_group_id>${escapeXml(itemGroupId)}</g:item_group_id>\n`
-      xml += `      <title>${safeCdata(rawTitle)}</title>\n`
+      xml += `      <title>${safeCdata(compliantTitle)}</title>\n`
       xml += `      <description>${safeCdata(cleanDesc)}</description>\n`
       xml += `      <g:rich_text_description>${safeCdata(richHtmlDesc)}</g:rich_text_description>\n`
       xml += `      <link>${escapeXml(link)}</link>\n`
@@ -838,18 +1235,22 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       if (videoUrl && /^https?:\/\//i.test(videoUrl)) {
         xml += `      <g:video_link>${escapeXml(videoUrl)}</g:video_link>\n`
       }
-      xml += `      <g:availability>in stock</g:availability>\n`
+      xml += `      <g:availability>${availability}</g:availability>\n`
       xml += `      <g:condition>new</g:condition>\n`
       xml += `      <g:price>${priceString}</g:price>\n`
       if (pricing.hasDiscount) {
         xml += `      <g:sale_price>${salePriceString}</g:sale_price>\n`
         xml += `      <g:sale_price_effective_date>${escapeXml(pricing.saleEffectiveDate)}</g:sale_price_effective_date>\n`
       }
-      xml += `      <g:brand>${escapeXml(brand)}</g:brand>\n`
-      xml += `      <g:gtin>${escapeXml(gtin)}</g:gtin>\n`
-      xml += `      <g:mpn>${escapeXml(rawSku)}</g:mpn>\n`
-      xml += `      <g:identifier_exists>yes</g:identifier_exists>\n`
-      xml += `      <g:google_product_category>${escapeXml(googleCategory)}</g:google_product_category>\n`
+      xml += `      <g:brand>${escapeXml(partBrand)}</g:brand>\n`
+      if (hasRealGtin) {
+        xml += `      <g:gtin>${escapeXml(existingBarcode)}</g:gtin>\n`
+      }
+      if (hasRealMpn) {
+        xml += `      <g:mpn>${escapeXml(storedSku)}</g:mpn>\n`
+      }
+      xml += `      <g:identifier_exists>${hasRealIdentifier ? "yes" : "no"}</g:identifier_exists>\n`
+      xml += `      <g:google_product_category>${googleCategoryId}</g:google_product_category>\n`
       if (isMetaFeed) {
         xml += `      <g:fb_product_category>${escapeXml(fbCategory)}</g:fb_product_category>\n`
       }
@@ -866,22 +1267,22 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       }
       xml += `      <g:product_detail>\n`
       xml += `        <g:section_name>Araç ve Parça Özellikleri</g:section_name>\n`
+      xml += `        <g:attribute_name>Ürün Türü</g:attribute_name>\n`
+      xml += `        <g:attribute_value>${escapeXml(`${subType} (Oto Gövde Aksesuarı)`)}</g:attribute_value>\n`
+      xml += `      </g:product_detail>\n`
+      xml += `      <g:product_detail>\n`
+      xml += `        <g:section_name>Araç ve Parça Özellikleri</g:section_name>\n`
       xml += `        <g:attribute_name>Uyumlu Araç</g:attribute_name>\n`
       xml += `        <g:attribute_value>${escapeXml(vehicleLabel)}</g:attribute_value>\n`
       xml += `      </g:product_detail>\n`
       xml += `      <g:product_detail>\n`
       xml += `        <g:section_name>Araç ve Parça Özellikleri</g:section_name>\n`
-      xml += `        <g:attribute_name>Malzeme / Kalite</g:attribute_name>\n`
-      xml += `        <g:attribute_value>${escapeXml(material)}</g:attribute_value>\n`
-      xml += `      </g:product_detail>\n`
-      xml += `      <g:product_detail>\n`
-      xml += `        <g:section_name>Araç ve Parça Özellikleri</g:section_name>\n`
-      xml += `        <g:attribute_name>Parça Tipi &amp; Yüzey</g:attribute_name>\n`
-      xml += `        <g:attribute_value>${escapeXml(`${subType} (${feedColor})`)}</g:attribute_value>\n`
+      xml += `        <g:attribute_name>Malzeme / Yüzey</g:attribute_name>\n`
+      xml += `        <g:attribute_value>${escapeXml(`${material} (${feedColor})`)}</g:attribute_value>\n`
       xml += `      </g:product_detail>\n`
       xml += `      <g:shipping>\n`
       xml += `        <g:country>TR</g:country>\n`
-      xml += `        <g:service>Standart Kargo</g:service>\n`
+      xml += `        <g:service>Ücretsiz Standart Kargo</g:service>\n`
       xml += `        <g:price>0.00 ${isoCurrency}</g:price>\n`
       xml += `        <g:min_handling_time>0</g:min_handling_time>\n`
       xml += `        <g:max_handling_time>1</g:max_handling_time>\n`
@@ -894,8 +1295,10 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     xml += `  </channel>\n`
     xml += `</rss>`
 
+    XML_FEED_CACHE.set(cacheKey, { xml, expiresAt: Date.now() + XML_FEED_CACHE_TTL_MS })
+
     res.setHeader("Content-Type", "application/xml; charset=utf-8")
-    res.setHeader("Cache-Control", "no-store, max-age=0")
+    res.setHeader("Cache-Control", "public, max-age=120")
     res.send(xml)
   } catch (error) {
     console.error("Error generating XML feed:", error)

@@ -25,14 +25,14 @@ export interface CouponBannerConfig {
 }
 
 const DEFAULT_COUPON_BANNER: Required<CouponBannerConfig> = {
-  enabled: true,
+  enabled: false,
   eyebrow: "BODYKİT MERKEZİ'NE ÖZEL",
   title_prefix: "SEPETTE EKSTRA",
   highlight_text: "%10",
   title_suffix: "İNDİRİM",
   description: "Kupon kodunu sepette girmeniz yeterli. Kampanya seçili yeni sezon ürünlerinde geçerlidir.",
   code_label: "KOD",
-  code: "BODYKIT10",
+  code: "",
   copy_text: "KOPYALA",
   copied_text: "KOPYALANDI",
   bg_color: "#09090b",
@@ -65,7 +65,9 @@ export default function CouponBanner({ config }: { config?: CouponBannerConfig |
     ...(config || {}),
   }
 
-  if (cfg.enabled === false) return null
+  // Do not display non-working/unconfigured promo codes (prevents GMC Misrepresentation for invalid promotions)
+  const normalizedCode = String(cfg.code || "").trim().toUpperCase()
+  if (cfg.enabled === false || !normalizedCode || normalizedCode === "BODYKIT10") return null
 
   const handleCopyAndAction = async () => {
     const codeToCopy = (cfg.code || "BODYKIT10").trim()

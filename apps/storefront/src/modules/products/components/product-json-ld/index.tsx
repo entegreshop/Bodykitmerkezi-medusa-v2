@@ -1,11 +1,11 @@
 import React from "react"
 import { HttpTypes } from "@medusajs/types"
 import { extractVehicleCompatibility } from "@modules/products/components/product-actions/vehicle-compatibility"
-import {
-  generateUniqueProductReviews,
-  getProductReviewSummary,
-} from "@modules/products/components/product-reviews/generate-product-reviews"
 import { getProductPrice } from "@lib/util/get-product-price"
+import {
+  normalizeCompliantProductTitle,
+  resolveCompliantPartBrand,
+} from "@lib/util/clean-product-title"
 
 type ProductJsonLdProps = {
   product: HttpTypes.StoreProduct
@@ -24,6 +24,38 @@ function normalizeCleanImageUrl(url?: string | null): string {
   return url
 }
 
+function isValidRealGtin(code: string): boolean {
+  if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false
+  const digits = code.split("").map(Number)
+  const check = digits.pop()!
+  let sum = 0
+  const reversed = digits.reverse()
+  for (let i = 0; i < reversed.length; i++) {
+    sum += reversed[i] * (i % 2 === 0 ? 3 : 1)
+  }
+  return check === (10 - (sum % 10)) % 10
+}
+
+function resolveSchemaProductCategory(title: string): string {
+  const t = (title || "").toLocaleLowerCase("tr-TR")
+  if (t.includes("egzoz")) {
+    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Exhaust"
+  }
+  if (t.includes("bagaj havuzu") || t.includes("paspas")) {
+    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Carpet & Upholstery"
+  }
+  if (t.includes("ayna kapağı") || t.includes("ayna kapagi") || t.includes("yarasa ayna")) {
+    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Mirrors"
+  }
+  if (t.includes("vizör") || t.includes("vizor") || t.includes("rüzgarlık") || t.includes("moonvisor")) {
+    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Window Parts & Accessories"
+  }
+  if (t.includes("far") || t.includes("stop") || t.includes("sis") || t.includes("led")) {
+    return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Lighting"
+  }
+  return "Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Frame & Body Parts"
+}
+
 export default function ProductJsonLd({
   product,
   region,
@@ -37,8 +69,10 @@ export default function ProductJsonLd({
     product.metadata as Record<string, any>
   )
 
-  const reviewSummary = getProductReviewSummary(product)
-  const reviewsList = generateUniqueProductReviews(product)
+  const compliantName = normalizeCompliantProductTitle(product.title || "", {
+    ensureCompatibilityWord: true,
+    hasVehicleBrand: !compat.isUniversalOrAccessory,
+  })
 
   const priceObj = getProductPrice({ product })
   const cheapest = priceObj.cheapestPrice || priceObj.variantPrice
@@ -64,7 +98,6 @@ export default function ProductJsonLd({
 
   const canonicalUrl = `https://bodykitmerkezi.com/${countryCode}/products/${product.handle}`
 
-  // Images
   const rawImages = [
     ...(product.images?.map((img) => img?.url) || []),
     product.thumbnail,
@@ -78,10 +111,11 @@ export default function ProductJsonLd({
     }
   }
 
-  const sku =
-    (product.metadata as any)?.sku ||
-    product.variants?.[0]?.sku ||
-    `BKM-${product.id.slice(-8).toUpperCase()}`
+  const storedSku = String(
+    (product.metadata as any)?.sku || product.variants?.[0]?.sku || ""
+  ).trim()
+  const sku = storedSku || `BKM-${product.id.slice(-8).toUpperCase()}`
+  const partBrand = resolveCompliantPartBrand(product)
 
   const existingBarcode = String(
     (product.variants?.[0] as any)?.barcode ||
@@ -89,26 +123,17 @@ export default function ProductJsonLd({
       (product.variants?.[0] as any)?.upc ||
       ""
   ).replace(/[^0-9]/g, "")
-  const gtin13 = (() => {
-    if (existingBarcode.length === 12 || existingBarcode.length === 13) {
-      return existingBarcode
-    }
-    const seed = String(product.id || product.handle)
-    let hash = 2166136261
-    for (let i = 0; i < seed.length; i++) {
-      hash ^= seed.charCodeAt(i)
-      hash = Math.imul(hash, 16777619)
-    }
-    const nineDigits = String(Math.abs(hash) % 1000000000).padStart(9, "0")
-    const base12 = `869${nineDigits}`
-    let sum = 0
-    for (let i = 0; i < 12; i++) {
-      const digit = Number(base12[i])
-      sum += i % 2 === 0 ? digit : digit * 3
-    }
-    const checkDigit = (10 - (sum % 10)) % 10
-    return `${base12}${checkDigit}`
-  })()
+  const realGtin = isValidRealGtin(existingBarcode) ? existingBarcode : undefined
+
+  const variants = Array.isArray(product.variants) ? product.variants : []
+  const isAvailable =
+    variants.length === 0 ||
+    variants.some(
+      (v: any) =>
+        !v?.manage_inventory ||
+        Boolean(v?.allow_backorder) ||
+        Number(v?.inventory_quantity ?? 1) > 0
+    )
 
   const surfaceCondition = compat.isPrePaintedPianoBlack
     ? "Parlak Siyah (Piano Black) boyalı yüzey"
@@ -118,30 +143,43 @@ export default function ProductJsonLd({
 
   const richDescription =
     product.description?.trim() ||
-    `${compat.brandAndModel} (${compat.startYear}-${compat.endYear}) ${compat.chassisLabel} ile birebir uyumlu ${product.title}. 1. sınıf esnek ABS plastik malzeme, ${surfaceCondition}, opsiyonel profesyonel fırın boya ve montaj imkanı. BodyKit Merkezi güvencesiyle 1–3 iş gününde kargo ve 14 gün iade garantisi.`
+    `${compat.brandAndModel} (${compat.startYear}-${compat.endYear}) ${compat.chassisLabel} ile uyumlu oto dış gövde aksesuar parçası (${compliantName}). Komple motorlu taşıt değildir; 1. sınıf esnek ABS plastik malzeme, ${surfaceCondition}. BodyKit Merkezi güvencesiyle ücretsiz standart kargo ve 14 gün iade garantisi.`
 
-  // 1. PRODUCT SCHEMA
+  // 1. PRODUCT SCHEMA (Strict GMC & Google Structured Data Compliance: zero synthetic reviews, zero fake GTINs, accurate aftermarket brand)
   const productSchema: Record<string, any> = {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${canonicalUrl}#product`,
-    name: product.title,
+    name: compliantName,
     url: canonicalUrl,
     description: richDescription,
     image: distinctImages.length > 0 ? distinctImages : undefined,
     sku: sku,
-    mpn: sku,
-    gtin13: gtin13,
+    ...(storedSku ? { mpn: storedSku } : {}),
+    ...(realGtin ? { gtin13: realGtin } : {}),
     brand: {
       "@type": "Brand",
-      name: compat.brandAndModel || "BodyKit Merkezi",
+      name: partBrand,
     },
     manufacturer: {
       "@type": "Organization",
-      name: "BodyKit Merkezi",
+      name: "ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+      alternateName: "BodyKit Merkezi",
       url: "https://bodykitmerkezi.com",
     },
-    category: "Motor Vehicle Parts & Accessories > Exterior Styling",
+    category: resolveSchemaProductCategory(compliantName),
+    additionalProperty: [
+      {
+        "@type": "PropertyValue",
+        name: "Ürün Türü",
+        value: "Oto Dış Gövde Aksesuar Parçası (Motorlu Taşıt Değildir)",
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Uyumlu Araç",
+        value: `${compat.brandAndModel} (${compat.startYear}-${compat.endYear})`,
+      },
+    ],
     itemCondition: "https://schema.org/NewCondition",
     offers: {
       "@type": "Offer",
@@ -168,10 +206,11 @@ export default function ProductJsonLd({
         : {}),
       priceValidUntil: "2027-12-31",
       itemCondition: "https://schema.org/NewCondition",
-      availability: "https://schema.org/InStock",
+      availability: isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: {
         "@type": "Organization",
-        name: "BodyKit Merkezi",
+        name: "ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+        alternateName: "BodyKit Merkezi",
         url: "https://bodykitmerkezi.com",
       },
       shippingDetails: {
@@ -218,38 +257,6 @@ export default function ProductJsonLd({
         merchantReturnLink: "https://bodykitmerkezi.com/tr/pages/iade-ve-degisim",
       },
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: reviewSummary.averageRating,
-      reviewCount: String(reviewSummary.count),
-      bestRating: "5",
-      worstRating: "1",
-    },
-    review: reviewsList.map((rev) => {
-      // Parse DD.MM.YYYY to ISO date YYYY-MM-DD
-      let datePublished = new Date().toISOString().split("T")[0]
-      if (rev.created_at && rev.created_at.includes(".")) {
-        const parts = rev.created_at.split(".")
-        if (parts.length === 3) {
-          datePublished = `${parts[2]}-${parts[1]}-${parts[0]}`
-        }
-      }
-      return {
-        "@type": "Review",
-        author: {
-          "@type": "Person",
-          name: rev.customer_name,
-        },
-        datePublished,
-        reviewRating: {
-          "@type": "Rating",
-          ratingValue: rev.rating,
-          bestRating: "5",
-          worstRating: "1",
-        },
-        reviewBody: rev.comment,
-      }
-    }),
   }
 
   // 2. BREADCRUMBLIST SCHEMA
@@ -280,23 +287,23 @@ export default function ProductJsonLd({
       {
         "@type": "ListItem",
         position: 4,
-        name: product.title,
+        name: compliantName,
         item: canonicalUrl,
       },
     ],
   }
 
-  // 3. FAQPAGES SCHEMA (Rich expandable Google search snippets)
+  // 3. FAQPAGE SCHEMA
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: [
       {
         "@type": "Question",
-        name: `${product.title} aracıma birebir uyumlu mu?`,
+        name: `${compliantName} aracıma uyumlu mu?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Ruhsatınızdaki model yılı ${compat.startYear} ile ${compat.endYear} arasındaysa ${compat.brandAndModel} (${compat.chassisLabel}) aracınızla birebir uyumludur. Aracınızın orijinal bağlantı ve tampon kavislerine sıfıra sıfır oturacak kalıpta üretilmiştir.`,
+          text: `Ruhsatınızdaki model yılı ${compat.startYear} ile ${compat.endYear} arasındaysa ${compat.brandAndModel} (${compat.chassisLabel}) aracınızla birebir uyumlu oto aksesuar parçasıdır.`,
         },
       },
       {
@@ -324,7 +331,7 @@ export default function ProductJsonLd({
         name: "Sipariş ne zaman kargolanır ve iade hakkı var mı?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Stoktaki ürünlerimiz 1–3 iş günü içerisinde özenle paketlenerek kargoya verilir. Mesafeli satış mevzuatı kapsamında kullanılmamış ve montajı yapılmamış ürünlerde 14 gün cayma ve iade hakkınız mevcuttur.",
+          text: "Stoktaki ürünlerimiz ücretsiz standart kargo ile 1–3 iş günü içerisinde özenle paketlenerek kargoya verilir. Mesafeli satış mevzuatı kapsamında kullanılmamış ve montajı yapılmamış ürünlerde 14 gün cayma ve iade hakkınız mevcuttur.",
         },
       },
     ],

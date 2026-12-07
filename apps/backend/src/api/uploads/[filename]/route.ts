@@ -3,15 +3,46 @@ import { Modules } from "@medusajs/framework/utils"
 import fs from "fs"
 import path from "path"
 
+const ALLOWED_PUBLIC_MEDIA_EXTENSIONS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".svg",
+  ".ico",
+  ".mp4",
+  ".m4v",
+  ".mov",
+  ".webm",
+])
+
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const filename = req.params.filename as string
-    if (!filename) {
+    const rawFilename = req.params.filename as string
+    if (!rawFilename) {
       return res.status(400).send("No filename provided")
     }
 
-    const uploadDir = path.join(process.cwd(), "uploads")
-    const filePath = path.join(uploadDir, filename)
+    const filename = path.basename(rawFilename)
+    if (
+      filename !== rawFilename ||
+      filename.includes("..") ||
+      filename.startsWith(".")
+    ) {
+      return res.status(404).send("File not found")
+    }
+
+    const ext = path.extname(filename).toLowerCase()
+    if (!ALLOWED_PUBLIC_MEDIA_EXTENSIONS.has(ext)) {
+      return res.status(404).send("File not found")
+    }
+
+    const uploadDir = path.resolve(process.cwd(), "uploads")
+    const filePath = path.resolve(uploadDir, filename)
+    if (!filePath.startsWith(uploadDir + path.sep)) {
+      return res.status(404).send("File not found")
+    }
 
     // If container was redeployed and local uploads/ was reset, restore from store.metadata.hero_uploaded_files
     if (!fs.existsSync(filePath)) {
@@ -39,7 +70,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       return res.status(404).send("File not found")
     }
 
-    const ext = path.extname(filename).toLowerCase()
     let contentType = "application/octet-stream"
     if (ext === ".mp4" || ext === ".m4v") contentType = "video/mp4"
     else if (ext === ".mov") contentType = "video/quicktime"

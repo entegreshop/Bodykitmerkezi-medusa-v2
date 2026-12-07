@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react"
 import { HttpTypes } from "@medusajs/types"
 import { extractVehicleCompatibility } from "@modules/products/components/product-actions/vehicle-compatibility"
-import { generateUniqueProductReviews } from "./generate-product-reviews"
 
 export type ReviewItem = {
   id: string
@@ -95,12 +94,8 @@ const StarIcon = ({ filled, className = "w-3.5 h-3.5" }: { filled: boolean; clas
 )
 
 const ProductReviews: React.FC<ProductReviewsProps> = ({ product }) => {
-  const generatedReviews = useMemo(() => generateUniqueProductReviews(product), [product])
-  const [reviews, setReviews] = useState<ReviewItem[]>(generatedReviews)
-
-  useEffect(() => {
-    setReviews(generatedReviews)
-  }, [generatedReviews])
+  // Only show genuine verified customer reviews from backend (never synthetic/generated reviews)
+  const [reviews, setReviews] = useState<ReviewItem[]>([])
 
   const compat = useMemo(
     () =>
@@ -179,20 +174,11 @@ const ProductReviews: React.FC<ProductReviewsProps> = ({ product }) => {
               r.product_id &&
               r.product_id === product.id
           )
-          if (customProductReviews.length > 0) {
-            const combined = [...customProductReviews, ...generatedReviews]
-            const seenIds = new Set<string>()
-            const deduped = combined.filter((item) => {
-              if (seenIds.has(item.id)) return false
-              seenIds.add(item.id)
-              return true
-            })
-            setReviews(deduped)
-            return
-          }
+          setReviews(customProductReviews)
+          return
         }
       }
-      setReviews(generatedReviews)
+      setReviews([])
     } catch {
       if (typeof window !== "undefined") {
         const saved = localStorage.getItem(`reviews-${product.id}`)
@@ -201,15 +187,13 @@ const ProductReviews: React.FC<ProductReviewsProps> = ({ product }) => {
             const parsed = JSON.parse(saved)
             if (Array.isArray(parsed)) {
               const cleanLocal = parsed.filter((r: ReviewItem) => !isLegacyGenericDuplicateReview(r))
-              if (cleanLocal.length > 0) {
-                setReviews(cleanLocal)
-                return
-              }
+              setReviews(cleanLocal)
+              return
             }
           } catch {}
         }
       }
-      setReviews(generatedReviews)
+      setReviews([])
     }
   }
 
@@ -391,6 +375,27 @@ const ProductReviews: React.FC<ProductReviewsProps> = ({ product }) => {
         </button>
       </div>
 
+      {/* 2. Honest Empty State when 0 real reviews exist; Trendyol-Style Compact Summary + Carousel when real reviews exist */}
+      {reviews.length === 0 ? (
+        <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 px-5 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold text-slate-800">
+              Bu ürün için henüz müşteri değerlendirmesi bulunmuyor.
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Ürünü satın aldıysanız kalıp uyumu ve montaj deneyiminizi paylaşarak diğer araç sahiplerine yardımcı olabilirsiniz.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowWriteModal(true)}
+            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer transition"
+          >
+            İlk Değerlendirmeyi Yaz
+          </button>
+        </div>
+      ) : (
+        <>
       {/* 2. Trendyol-Style Compact Cream Summary Bar */}
       <div className="relative rounded-xl bg-[#fef8eb] border border-[#fdebc8] px-4 py-3 mb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         {/* Left Rating + Counts */}
@@ -633,6 +638,8 @@ const ProductReviews: React.FC<ProductReviewsProps> = ({ product }) => {
           </svg>
         </button>
       </div>
+        </>
+      )}
 
       {/* ALL REVIEWS MODAL */}
       {showAllModal && (

@@ -6,6 +6,10 @@ import ProductTemplate from "@modules/products/templates"
 import ProductJsonLd from "@modules/products/components/product-json-ld"
 import { extractVehicleCompatibility } from "@modules/products/components/product-actions/vehicle-compatibility"
 import { getProductPrice } from "@lib/util/get-product-price"
+import {
+  normalizeCompliantProductTitle,
+  resolveCompliantPartBrand,
+} from "@lib/util/clean-product-title"
 import { HttpTypes } from "@medusajs/types"
 
 type Props = {
@@ -293,9 +297,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     product.metadata as Record<string, any>
   )
 
+  const compliantTitle = normalizeCompliantProductTitle(product.title || "", {
+    ensureCompatibilityWord: true,
+    hasVehicleBrand: !compat.isUniversalOrAccessory,
+  })
   const canonicalUrl = `https://bodykitmerkezi.com/${countryCode}/products/${handle}`
-  const pageTitle = `${product.title} (${compat.startYear}-${compat.endYear}) Fiyatı | BodyKit Merkezi`
-  const pageDesc = `${compat.brandAndModel} (${compat.startYear}-${compat.endYear}) ${compat.chassisLabel} uyumlu ${product.title}. Birebir kalıp, 1. sınıf esnek ABS plastik malzeme, boya/montaj opsiyonu, aynı gün kargo ve 14 gün iade güvencesiyle BodyKit Merkezi'nde! Hemen inceleyin.`
+  const pageTitle = `${compliantTitle} (${compat.startYear}-${compat.endYear}) | BodyKit Merkezi`
+  const pageDesc = `${compat.brandAndModel} (${compat.startYear}-${compat.endYear}) ${compat.chassisLabel} uyumlu oto dış gövde aksesuar parçası: ${compliantTitle}. 1. sınıf esnek ABS plastik malzeme, ücretsiz standart kargo ve 14 gün iade güvencesiyle BodyKit Merkezi'nde.`
 
   const cleanImage = normalizeCleanImageUrl(product.thumbnail || product.images?.[0]?.url)
 
@@ -322,9 +330,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     "product:item_group_id": String(
       product.handle || (product.metadata as any)?.sku || product.id
     ).slice(0, 50),
-    "product:brand": String(
-      (product.metadata as any)?.brand || compat.brandAndModel || "BodyKit Merkezi"
-    ),
+    "product:brand": resolveCompliantPartBrand(product),
     "product:availability": "in stock",
     "product:condition": "new",
     "product:category": categoryName,

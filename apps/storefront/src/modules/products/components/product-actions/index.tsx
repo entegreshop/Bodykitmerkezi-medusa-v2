@@ -12,7 +12,7 @@ import { convertToLocale } from "@lib/util/money"
 import MobileActions from "./mobile-actions"
 import { trackViewContent, trackAddToCart } from "@lib/util/tracking"
 import { extractVehicleCompatibility } from "./vehicle-compatibility"
-import { getProductReviewSummary } from "@modules/products/components/product-reviews/generate-product-reviews"
+import { normalizeCompliantProductTitle } from "@lib/util/clean-product-title"
 
 const BOYA_SERVICE_PRICE_TL = 1800
 const MONTAJ_SERVICE_PRICE_TL = 1200
@@ -61,7 +61,6 @@ export default function ProductActions({
 
   const [isBuyingNow, setIsBuyingNow] = useState(false)
   const [isFavorite, setIsFavorite] = useState(false)
-  const [viewerCount, setViewerCount] = useState(14)
   const [activeAccordion, setActiveAccordion] = useState<string | null>("description")
   const [scrollingText, setScrollingText] = useState("")
   const [scrollingTextEnabled, setScrollingTextEnabled] = useState(true)
@@ -87,7 +86,7 @@ export default function ProductActions({
   })
 
   const [detailConfig, setDetailConfig] = useState({
-    show_live_viewers: true,
+    show_live_viewers: false,
     live_viewers_min: 12,
     live_viewers_max: 34,
     show_favorite_button: true,
@@ -108,55 +107,43 @@ export default function ProductActions({
   const [couponUrgentText, setCouponUrgentText] = useState("")
 
   useEffect(() => {
+    const endDateStr = (product.metadata?.coupon_badge as any)?.end_date
+    if (!endDateStr) {
+      setCouponTimeLeft("")
+      setCouponUrgentText("")
+      return
+    }
     const calculateTimeLeft = () => {
-      const now = new Date();
-      // Tarih ayarlanmışsa kullan, yoksa gün sonu (gece yarısı)
-      const endDateStr = (product.metadata?.coupon_badge as any)?.end_date;
-      let targetDate = new Date(now);
-      
-      if (endDateStr) {
-         targetDate = new Date(endDateStr);
-      } else {
-         targetDate.setHours(23, 59, 59, 999);
-      }
+      const now = new Date()
+      const targetDate = new Date(endDateStr)
+      const diff = targetDate.getTime() - now.getTime()
 
-      const diff = targetDate.getTime() - now.getTime();
-      
       if (diff <= 0) {
-        setCouponTimeLeft("0 saat 0 dk 0 sn kaldı!");
-        setCouponUrgentText("Süresi Doldu");
-        return;
+        setCouponTimeLeft("")
+        setCouponUrgentText("Süresi Doldu")
+        return
       }
-      
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / 1000 / 60) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-      
-      let timeLeftStr = "";
-      if (days > 0) timeLeftStr += `${days} gün `;
-      timeLeftStr += `${hours} saat ${minutes} dk ${seconds} sn kaldı!`;
-      setCouponTimeLeft(timeLeftStr);
 
-      let urgentStr = "";
-      const totalHours = Math.floor(diff / (1000 * 60 * 60));
-      if (days >= 1) {
-        urgentStr = `Son ${days} gün`;
-      } else if (totalHours > 0) {
-        urgentStr = `Son ${totalHours} saat`;
-      } else {
-        urgentStr = `Son ${minutes} dakika`;
-      }
-      setCouponUrgentText(urgentStr);
-    };
-    
-    calculateTimeLeft();
-    const timer = setInterval(() => {
-      calculateTimeLeft();
-    }, 1000);
-    
-    return () => clearInterval(timer);
-  }, [product.metadata?.coupon_badge]);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
+      const minutes = Math.floor((diff / 1000 / 60) % 60)
+      const seconds = Math.floor((diff / 1000) % 60)
+
+      let timeLeftStr = ""
+      if (days > 0) timeLeftStr += `${days} gün `
+      timeLeftStr += `${hours} saat ${minutes} dk ${seconds} sn kaldı!`
+      setCouponTimeLeft(timeLeftStr)
+
+      const totalHours = Math.floor(diff / (1000 * 60 * 60))
+      if (days >= 1) setCouponUrgentText(`Son ${days} gün`)
+      else if (totalHours > 0) setCouponUrgentText(`Son ${totalHours} saat`)
+      else setCouponUrgentText(`Son ${minutes} dakika`)
+    }
+
+    calculateTimeLeft()
+    const timer = setInterval(calculateTimeLeft, 1000)
+    return () => clearInterval(timer)
+  }, [product.metadata?.coupon_badge])
 
   useEffect(() => {
     const fetchConfig = async () => {
@@ -228,11 +215,7 @@ export default function ProductActions({
     }
   }
 
-  // Live viewer count
-  useEffect(() => {
-    const initialCount = ((product.id?.charCodeAt(0) || 0) % 15) + 10
-    setViewerCount(initialCount)
-  }, [product.id])
+  // Synthetic live viewer counter removed for Google Merchant Center Misrepresentation compliance
 
   // Initialize options on mount or searchParams change
   useEffect(() => {
@@ -465,9 +448,12 @@ export default function ProductActions({
     )
   }, [product.title, product.description, product.metadata])
 
-  const reviewSummary = useMemo(() => {
-    return getProductReviewSummary(product)
-  }, [product])
+  const displayTitle = useMemo(() => {
+    return normalizeCompliantProductTitle(product.title || "", {
+      ensureCompatibilityWord: false,
+      hasVehicleBrand: !vehicleCompat.isUniversalOrAccessory,
+    })
+  }, [product.title, vehicleCompat.isUniversalOrAccessory])
 
   // Calculate pricing
   const price = getProductPrice({
@@ -722,7 +708,7 @@ export default function ProductActions({
 
           <div className="flex items-start justify-between">
             <h1 className="font-sans text-3xl sm:text-4xl leading-tight text-black font-medium tracking-wide pr-4" data-testid="product-title">
-              {product.title}
+              {displayTitle}
             </h1>
             <button
               onClick={toggleFavorite}
@@ -745,38 +731,12 @@ export default function ProductActions({
             </button>
           </div>
 
-          {/* Star review trigger */}
+          {/* Honest reviews anchor without synthetic/generated rating counts */}
           <a
             href="#product-reviews"
-            className="flex items-center gap-2 mt-1 text-sm text-gray-600 hover:text-black cursor-pointer w-max"
+            className="inline-flex items-center gap-1.5 mt-1 text-xs font-medium text-zinc-500 hover:text-black cursor-pointer w-max underline underline-offset-4"
           >
-            <div className="flex gap-0.5">
-              {[...Array(5)].map((_, i) => {
-                const filled = i < Math.round(Number(reviewSummary.averageRating) || 5)
-                return (
-                  <svg
-                    key={i}
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`w-3.5 h-3.5 ${
-                      filled ? "fill-amber-400 text-amber-400" : "fill-gray-200 text-gray-200"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
-                  </svg>
-                )
-              })}
-            </div>
-            <span className="font-semibold text-zinc-800">{reviewSummary.averageRating}</span>
-            <span className="text-zinc-500">({reviewSummary.count} Değerlendirme)</span>
+            <span>Müşteri Değerlendirmeleri</span>
           </a>
         </div>
 
@@ -835,15 +795,7 @@ export default function ProductActions({
             </div>
           )}
 
-          {/* Live view count */}
-          {detailConfig.show_live_viewers !== false && (
-            <div className="flex items-center gap-x-3 bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-black mt-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse shrink-0"></span>
-              <span className="tracking-wide">
-                Şu an <strong>{viewerCount} kişi</strong> bu ürünü inceliyor.
-              </span>
-            </div>
-          )}
+          {/* Synthetic live viewer urgency banner removed for GMC compliance */}
         </div>
 
         {/* Trendyol Style Coupon Badge */}
@@ -1278,12 +1230,8 @@ export default function ProductActions({
                 Topladığın kupon hesabına tanımlandı. Daha fazla topla daha fazla kazan!
               </p>
               
-              <p className="text-[12px] text-gray-500 mb-4">
-                Gün içinde kalan kupon kazanma limitiniz: 49
-              </p>
-              
               <p className="text-[12px] text-gray-500">
-                Toplanan tüm kuponlara hesap altından ulaşabilirsiniz.
+                Kupon kodunu sepet ve ödeme adımında kullanabilirsiniz.
               </p>
             </div>
           </div>

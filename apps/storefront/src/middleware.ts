@@ -90,6 +90,17 @@ async function getCountryCode(
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
+  // Block sensitive dotfile / server config probes with explicit 404
+  if (/^\/(\.(env|git|svn|hg|htaccess|htpasswd|docker|npmrc|yarnrc)|wp-config\.php|server-status)/i.test(pathname)) {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    })
+  }
+
   // 0. Canonical WWW to Non-WWW Redirect (308 Permanent)
   const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").toLowerCase()
   if (host.startsWith("www.")) {

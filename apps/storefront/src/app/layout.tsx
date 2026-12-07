@@ -46,6 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const yandexVerification = cleanVerificationCode(se?.yandex_verification)
 
   return {
+    metadataBase: new URL("https://bodykitmerkezi.com"),
     verification: {
       google: se?.active !== false && googleVerification ? googleVerification : undefined,
       yandex: se?.active !== false && yandexVerification ? yandexVerification : undefined,

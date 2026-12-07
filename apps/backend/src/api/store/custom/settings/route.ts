@@ -21,15 +21,20 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const stores = await storeModule.listStores({}, { select: ["id", "metadata"] })
   const store = stores[0]
 
-  const settings: Record<string, any> = { ...(store?.metadata || {}) }
+  const settings: Record<string, any> = {}
 
   // Read payment settings (with defaults if file not yet written)
   try {
     const paymentParsed = readPaymentConfig()
+    const rawInstructions = String(paymentParsed.bank_transfer?.instructions || "")
+    const safeInstructions = rawInstructions.includes("NUH ŞAHİN")
+      ? "Havale / EFT ile ödeme seçeneğinde resmi şirket hesap bilgilerimiz (ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ) sipariş onay adımında tarafınıza iletilir."
+      : rawInstructions
+
     settings.payment_bank = {
       active: paymentParsed.bank_transfer?.active !== false,
       name: paymentParsed.bank_transfer?.name || "Havale / EFT",
-      instructions: paymentParsed.bank_transfer?.instructions || "",
+      instructions: safeInstructions,
       adjustment_type: paymentParsed.bank_transfer?.adjustment_type || "none",
       adjustment_value: paymentParsed.bank_transfer?.adjustment_value ?? 0,
     }
@@ -49,8 +54,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     settings.shipping_settings = {
       standard_rate: 0,
       free_shipping_limit: paymentParsed.free_shipping_threshold ?? 3000,
-      free_shipping_enabled: false,
-      shipping_label: "Ücret Alıcı",
+      free_shipping_enabled: true,
+      shipping_label: "Ücretsiz Standart Kargo",
     }
   } catch (err) {}
 
@@ -68,8 +73,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         shippingParsed.freeShippingThreshold !== undefined
           ? Number(shippingParsed.freeShippingThreshold)
           : settings.shipping_settings?.free_shipping_limit,
-      free_shipping_enabled: false,
-      shipping_label: "Ücret Alıcı",
+      free_shipping_enabled: true,
+      shipping_label: "Ücretsiz Standart Kargo",
     }
   } catch (err) {}
 

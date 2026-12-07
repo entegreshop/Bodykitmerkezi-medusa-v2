@@ -108,26 +108,15 @@ export function N11ProductCard({
 
   const imgUrl = selectCleanProductImage(product)
 
-  // Calculate discount percentage & original price for the green price block & top-left black circular badge
-  const rawCalculatedNum = cheapestPrice?.calculated_price_number || 0
-  const calculatedNum = rawCalculatedNum > 50000 ? rawCalculatedNum / 100 : rawCalculatedNum
-  const fallbackRates = [41, 31, 31, 35, 41]
-  const fallbackRate = fallbackRates[index % fallbackRates.length]
+  // Only show genuine Medusa sale discounts (never fabricate artificial %41/%35 strikethrough prices)
+  const hasGenuineSale =
+    cheapestPrice?.price_type === "sale" &&
+    Number(cheapestPrice?.percentage_diff || 0) > 0 &&
+    Number(cheapestPrice?.original_price_number || 0) >
+      Number(cheapestPrice?.calculated_price_number || 0)
 
-  const discountPercent =
-    cheapestPrice?.price_type === "sale" && Number(cheapestPrice?.percentage_diff) > 0
-      ? Number(cheapestPrice.percentage_diff)
-      : fallbackRate
-
-  const originalPriceStr =
-    cheapestPrice?.price_type === "sale" && cheapestPrice?.original_price
-      ? cheapestPrice.original_price
-      : calculatedNum > 0
-      ? `₺${(calculatedNum / (1 - discountPercent / 100)).toLocaleString("tr-TR", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}`
-      : ""
+  const discountPercent = hasGenuineSale ? Number(cheapestPrice!.percentage_diff) : 0
+  const originalPriceStr = hasGenuineSale ? cheapestPrice?.original_price || "" : ""
 
   return (
     <div className="group/card relative flex flex-col justify-between rounded-[8px] border border-[#e5e7eb] bg-white overflow-hidden transition-all duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)] hover:border-[#d1d5db] h-full">
@@ -142,23 +131,25 @@ export function N11ProductCard({
           />
         </LocalizedClientLink>
 
-        {/* Top-Left Black Circular Discount Rate Badge */}
-        <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-          <div
-            className="w-[46px] h-[46px] rounded-full bg-[#18181b] text-white flex flex-col items-center justify-center text-center leading-none shadow-md border-[1.5px]"
-            style={{ borderColor: accentColor }}
-          >
-            <span className="text-[12.5px] font-black leading-none text-white">
-              %{discountPercent}
-            </span>
-            <span
-              className="text-[6.5px] font-extrabold uppercase tracking-tight mt-0.5"
-              style={{ color: "#f472b6" }}
+        {/* Top-Left Circular Discount Badge (ONLY shown for genuine Medusa Sale Price Lists) */}
+        {hasGenuineSale && (
+          <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
+            <div
+              className="w-[46px] h-[46px] rounded-full bg-[#18181b] text-white flex flex-col items-center justify-center text-center leading-none shadow-md border-[1.5px]"
+              style={{ borderColor: accentColor }}
             >
-              İNDİRİM
-            </span>
+              <span className="text-[12.5px] font-black leading-none text-white">
+                %{discountPercent}
+              </span>
+              <span
+                className="text-[6.5px] font-extrabold uppercase tracking-tight mt-0.5"
+                style={{ color: "#f472b6" }}
+              >
+                İNDİRİM
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Top-Right Heart Favorite Button */}
         <button
@@ -207,19 +198,21 @@ export function N11ProductCard({
             {product.title}
           </h3>
 
-          {/* Green Discount Box + Crossed-out Original Price + Sale Price */}
+          {/* Price Block (Only shows discount badge & strikethrough when genuine sale exists) */}
           {cheapestPrice ? (
             <div className="flex items-center justify-center gap-x-2 mt-2 h-[42px]">
-              <div className="flex items-center justify-center bg-[#15803d] text-white font-bold text-[12.5px] px-2 py-0.5 rounded-xs">
-                %{discountPercent}
-              </div>
-              <div className="flex flex-col items-start leading-none justify-center">
-                {originalPriceStr && (
-                  <span className="line-through text-[#15803d] text-[12.5px] font-medium">
+              {hasGenuineSale && (
+                <div className="flex items-center justify-center bg-[#15803d] text-white font-bold text-[12.5px] px-2 py-0.5 rounded-xs">
+                  %{discountPercent}
+                </div>
+              )}
+              <div className={`flex flex-col leading-none justify-center ${hasGenuineSale ? "items-start" : "items-center"}`}>
+                {hasGenuineSale && originalPriceStr && (
+                  <span className="line-through text-zinc-400 text-[12px] font-medium">
                     {originalPriceStr}
                   </span>
                 )}
-                <span className="text-[#15803d] font-bold text-[15.5px] mt-0.5">
+                <span className="text-[#15803d] font-bold text-[16px] mt-0.5">
                   {cheapestPrice.calculated_price}
                 </span>
               </div>

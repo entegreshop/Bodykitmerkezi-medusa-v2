@@ -28,6 +28,31 @@ Vergi Dairesi & No: Güngören V.D. - 7050600355
 Telefon: 0532 337 00 81
 E-posta: info@bodykitmerkezi.com`,
   },
+  "on-bilgilendirme-formu": {
+    title: "Ön Bilgilendirme Formu",
+    subtitle: "6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği Gereğince",
+    updatedAt: "07.12.2026",
+    content: `1. SATICI BİLGİLERİ
+Ticari Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ
+Ticari Marka: BodyKit Merkezi
+Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160 / Türkiye
+Telefon: 0532 337 00 81
+E-posta: info@bodykitmerkezi.com
+Mersis No: 0705060035500001
+Vergi Dairesi & Vergi No: Güngören V.D. - 7050600355
+Web Sitesi: https://bodykitmerkezi.com
+
+2. ÜRÜN / HİZMETİN TEMEL NİTELİKLERİ VE FİYATLANDIRMA
+Sipariş konusu oto dış gövde aksesuarlarının türü, adedi, uyumlu araç modeli, KDV dahil Türk Lirası (TRY) satış fiyatı ve ödeme yöntemi ürün sayfasında ve sipariş onay ekranında açıkça belirtilir.
+
+3. KARGO VE TESLİMAT BİLGİLERİ
+• Standart Kargo Ücreti: Türkiye geneli Ücretsiz Standart Kargo (0,00 TL).
+• Hazırlık Süresi: Stoktaki ürünler 0-1 iş günü içerisinde kargoya teslim edilir.
+• Tahmini Teslimat Süresi: 1-3 iş günü (yasal azami 30 gün).
+
+4. CAYMA HAKKI VE İADE PROSEDÜRÜ
+ALICI, ürünün teslim tarihinden itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin cayma hakkını kullanabilir. İade edilen ürün depomuza ulaştıktan sonra en geç 3 (üç) iş günü içinde kesintisiz tam geri ödeme yapılır.`,
+  },
   "mesafeli-satis": {
     title: "Mesafeli Satış Sözleşmesi",
     subtitle: "6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği Uyarınca Hazırlanmıştır",

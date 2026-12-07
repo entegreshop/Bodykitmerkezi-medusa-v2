@@ -29,6 +29,35 @@ Vergi Dairesi & No: Güngören V.D. - 7050600355
 Telefon: 0532 337 00 81
 E-posta: info@bodykitmerkezi.com`,
   },
+  "on-bilgilendirme-formu": {
+    title: "Ön Bilgilendirme Formu",
+    subtitle: "6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği Gereğince",
+    updatedAt: "07.12.2026",
+    content: `1. SATICI BİLGİLERİ
+Ticari Unvan: ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ
+Ticari Marka: BodyKit Merkezi
+Adres: Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160 / Türkiye
+Telefon: 0532 337 00 81
+E-posta: info@bodykitmerkezi.com
+Mersis No: 0705060035500001
+Vergi Dairesi & Vergi No: Güngören V.D. - 7050600355
+Web Sitesi: https://bodykitmerkezi.com
+
+2. ÜRÜN / HİZMETİN TEMEL NİTELİKLERİ VE FİYATLANDIRMA
+Sipariş konusu oto dış gövde aksesuarlarının türü, adedi, uyumlu araç modeli, KDV dahil Türk Lirası (TRY) satış fiyatı ve ödeme yöntemi ürün sayfasında ve sipariş onay ekranında açıkça belirtilir.
+
+3. KARGO VE TESLİMAT BİLGİLERİ
+• Standart Kargo Ücreti: Türkiye geneli Ücretsiz Standart Kargo (0,00 TL).
+• Hazırlık Süresi: Stoktaki ürünler 0-1 iş günü içerisinde kargoya teslim edilir.
+• Tahmini Teslimat Süresi: 1-3 iş günü (yasal azami 30 gün).
+• Teslimat esnasında ambalajda hasar tespit edilmesi halinde kargo görevlisine Hasar Tespit Tutanağı tutturulmalıdır.
+
+4. CAYMA HAKKI VE İADE PROSEDÜRÜ
+ALICI, ürünün teslim tarihinden itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkını kullanabilir. Cayma bildirimi info@bodykitmerkezi.com adresine veya 0532 337 00 81 numaralı destek hattına yapılabilir. İade edilen ürünün montajı yapılmamış, delinmemiş, boyanmamış ve tekrar satılabilirliğini korumuş olması gerekir. İade ürün depomuza ulaştıktan sonra en geç 3 (üç) iş günü içinde kesintisiz tam geri ödeme yapılır (yeniden stoka ekleme ücreti: 0,00 TL).
+
+5. UYUŞMAZLIK ÇÖZÜMÜ
+Şikayet ve itirazlar, Ticaret Bakanlığı tarafından belirlenen parasal sınırlar dahilinde Tüketici Hakem Heyetlerine veya Tüketici Mahkemelerine yapılabilir.`,
+  },
   "mesafeli-satis": {
     title: "Mesafeli Satış Sözleşmesi",
     subtitle: "6502 Sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği Uyarınca Hazırlanmıştır",
@@ -127,10 +156,9 @@ KARGO VE TESLİMAT BİLGİLERİ ÖZETİ:
 • Toplam Teslimat Süresi: 1 - 4 iş günü
 
 KARGO MALİYETLERİ VE FİYATLANDIRMA:
-• Online Ödeme Adımında Ekstra Kargo Ücreti: 0,00 TL (Sipariş esnasında ek kargo ücreti tahsil edilmez).
-• 3.000,00 TL ve Üzeri Siparişler: Türkiye geneli ÜCRETSİZ KARGO avantajı kapsamındadır.
+• Türkiye Geneli Standart Kargo Ücreti: Ücretsiz (0,00 TL — tüm siparişlerde online ödeme adımında ekstra kargo ücreti tahsil edilmez).
 • Para Birimi: TRY (Türk Lirası).
-• Şeffaf Fiyatlandırma: Sepet ve ödeme adımında ödeyeceğiniz net tutar açıkça gösterilir, gizli bir ücret yansıtılmaz.
+• Şeffaf Fiyatlandırma: Sepet ve ödeme adımında ödeyeceğiniz net tutar açıkça gösterilir, gizli veya kapıda sürpriz kargo ücreti yansıtılmaz.
 
 1. SİPARİŞ HAZIRLIK VE GÖNDERİM SÜRESİ
 Hafta içi ve Cumartesi günleri saat 15:00'e kadar verilen stoktaki standart siparişler aynı gün (0 gün) veya en geç takip eden ilk iş günü (maksimum 1 gün) içerisinde kargo firmasına teslim edilir. Özel fırın boya hizmeti seçilen ürünlerde boya hazırlık süresi müşteriye ayrıca bildirilir.

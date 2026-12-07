@@ -965,11 +965,11 @@ export default function SinglePageCheckout({
                             className="w-4 h-4 text-black focus:ring-black accent-black"
                           />
                           <span className="text-sm font-semibold text-zinc-900">
-                            Ücret Alıcı
+                            Ücretsiz Standart Kargo
                           </span>
                         </div>
-                        <span className="text-sm font-bold text-zinc-900">
-                          Ücret Alıcı
+                        <span className="text-sm font-bold text-emerald-700">
+                          Ücretsiz (0,00 ₺)
                         </span>
                       </div>
                     </div>
@@ -983,9 +983,9 @@ export default function SinglePageCheckout({
                         readOnly
                         className="w-4 h-4 text-black focus:ring-black accent-black"
                       />
-                      <span className="text-sm font-semibold text-zinc-900">Ücret Alıcı</span>
+                      <span className="text-sm font-semibold text-zinc-900">Ücretsiz Standart Kargo</span>
                     </div>
-                    <span className="text-sm font-bold text-zinc-900">Ücret Alıcı</span>
+                    <span className="text-sm font-bold text-emerald-700">Ücretsiz (0,00 ₺)</span>
                   </div>
                 )}
               </div>
@@ -1239,9 +1239,10 @@ export default function SinglePageCheckout({
                   className="w-5 h-5 mt-0.5 rounded-none border-gray-300 text-black focus:ring-black accent-black"
                 />
                 <span className="text-xs text-zinc-600 leading-normal select-none">
-                  <a href="/legal/terms" className="underline hover:text-black">Kullanım Koşulları</a>,{" "}
-                  <a href="/legal/distance-sales" className="underline hover:text-black">Mesafeli Satış Sözleşmesi</a> ve{" "}
-                  <a href="/legal/return-policy" className="underline hover:text-black">İade Politikası</a>'nı okudum, anladım ve kabul ediyorum.
+                  <a href="/tr/pages/on-bilgilendirme-formu" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Ön Bilgilendirme Formu</a>,{" "}
+                  <a href="/tr/pages/kullanici-sozlesmesi" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Kullanım Koşulları</a>,{" "}
+                  <a href="/tr/pages/mesafeli-satis" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">Mesafeli Satış Sözleşmesi</a> ve{" "}
+                  <a href="/tr/pages/iade-ve-degisim" target="_blank" rel="noopener noreferrer" className="underline hover:text-black">İptal ve İade Koşulları</a>&apos;nı okudum, anladım ve kabul ediyorum.
                 </span>
               </label>
 

@@ -3,6 +3,8 @@ import { HttpTypes } from "@medusajs/types"
 
 export const dynamic = "force-dynamic"
 
+let cachedSitemap: { xml: string; expiresAt: number } | null = null
+
 function escapeXml(unsafe: string): string {
   return (unsafe || "")
     .replace(/&/g, "&amp;")
@@ -24,12 +26,31 @@ function normalizeCleanImageUrl(url?: string | null): string {
 }
 
 export async function GET() {
+  if (cachedSitemap && Date.now() < cachedSitemap.expiresAt) {
+    return new Response(cachedSitemap.xml, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/xml; charset=utf-8",
+        "Cache-Control": "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400",
+      },
+    })
+  }
+
   const baseUrl = "https://bodykitmerkezi.com"
   const nowIso = new Date().toISOString().split("T")[0]
 
   const staticPages = [
     { loc: `${baseUrl}/tr`, priority: "1.0", changefreq: "daily", lastmod: nowIso },
     { loc: `${baseUrl}/tr/store`, priority: "0.9", changefreq: "daily", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/hakkimizda`, priority: "0.6", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/iletisim`, priority: "0.7", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/teslimat-kargo`, priority: "0.6", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/iade-ve-degisim`, priority: "0.6", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/mesafeli-satis`, priority: "0.5", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/on-bilgilendirme-formu`, priority: "0.5", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/kvkk`, priority: "0.5", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/gizlilik-sozlesmesi`, priority: "0.5", changefreq: "monthly", lastmod: nowIso },
+    { loc: `${baseUrl}/tr/pages/kullanici-sozlesmesi`, priority: "0.5", changefreq: "monthly", lastmod: nowIso },
   ]
 
   let products: Array<{
@@ -41,36 +62,44 @@ export async function GET() {
   }> = []
 
   try {
-    let offset = 0
-    const limit = 200
-    let hasMore = true
-
-    while (hasMore) {
-      const res = await sdk.client.fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
-        "/store/products",
-        {
-          method: "GET",
-          query: {
-            limit,
-            offset,
-            fields: "id,handle,title,thumbnail,updated_at",
-          },
-        }
-      )
-
-      if (res?.products && res.products.length > 0) {
-        products = products.concat(res.products as any)
-        offset += res.products.length
-        if (offset >= (res.count || 0) || res.products.length < limit) {
-          hasMore = false
-        }
-      } else {
-        hasMore = false
+    const batchSize = 250
+    const firstBatch = await sdk.client.fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
+      "/store/products",
+      {
+        method: "GET",
+        query: {
+          limit: batchSize,
+          offset: 0,
+          fields: "id,handle,title,thumbnail,updated_at",
+        },
       }
+    )
 
-      // Safety check to prevent infinite loops if count is misreported
-      if (offset > 5000) {
-        break
+    products = [...((firstBatch?.products as any) || [])]
+    const totalCount = Math.min(firstBatch?.count || products.length, 3000)
+
+    if (totalCount > batchSize) {
+      const offsets: number[] = []
+      for (let off = batchSize; off < totalCount; off += batchSize) {
+        offsets.push(off)
+      }
+      const batches = await Promise.all(
+        offsets.map((offset) =>
+          sdk.client
+            .fetch<{ products: HttpTypes.StoreProduct[] }>("/store/products", {
+              method: "GET",
+              query: {
+                limit: batchSize,
+                offset,
+                fields: "id,handle,title,thumbnail,updated_at",
+              },
+            })
+            .then((r) => (r?.products as any) || [])
+            .catch(() => [])
+        )
+      )
+      for (const b of batches) {
+        products.push(...b)
       }
     }
   } catch (err) {
@@ -79,7 +108,6 @@ export async function GET() {
 
   const xmlUrls: string[] = []
 
-  // Add static routes
   for (const page of staticPages) {
     xmlUrls.push(`  <url>
     <loc>${escapeXml(page.loc)}</loc>
@@ -89,7 +117,6 @@ export async function GET() {
   </url>`)
   }
 
-  // Add all product routes
   for (const prod of products) {
     if (!prod.handle) continue
     const prodUrl = `${baseUrl}/tr/products/${prod.handle}`
@@ -121,11 +148,18 @@ export async function GET() {
 ${xmlUrls.join("\n")}
 </urlset>`
 
+  if (products.length > 0) {
+    cachedSitemap = {
+      xml: sitemapXml,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    }
+  }
+
   return new Response(sitemapXml, {
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400",
     },
   })
 }

@@ -46,6 +46,19 @@ async function getPagesData(): Promise<Record<string, PageData>> {
   return DEFAULT_LEGAL_PAGES
 }
 
+const LEGAL_SLUG_ALIASES: Record<string, string> = {
+  "gizlilik-politikasi": "gizlilik-sozlesmesi",
+  "kvkk-aydinlatma-metni": "kvkk",
+  "mesafeli-satis-sozlesmesi": "mesafeli-satis",
+  "iptal-ve-iade-kosullari": "iade-ve-degisim",
+  "teslimat-ve-kargo": "teslimat-kargo",
+  "kullanim-kosullari": "kullanici-sozlesmesi",
+}
+
+function resolveLegalSlug(slug: string): string {
+  return LEGAL_SLUG_ALIASES[slug] || slug
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -53,8 +66,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const resolved = await Promise.resolve(params)
   const { slug, countryCode } = resolved
+  const canonicalSlug = resolveLegalSlug(slug)
   const pagesContent = await getPagesData()
-  const pageData = pagesContent[slug] || DEFAULT_LEGAL_PAGES[slug]
+  const pageData = pagesContent[canonicalSlug] || DEFAULT_LEGAL_PAGES[canonicalSlug]
 
   if (!pageData) {
     return { title: "Kurumsal Bilgi Sayfası | BodyKit Merkezi" }
@@ -76,9 +90,10 @@ export default async function StaticPage({
 }) {
   const resolved = await Promise.resolve(params)
   const { slug } = resolved
+  const canonicalSlug = resolveLegalSlug(slug)
 
   const pagesContent = await getPagesData()
-  const pageData = pagesContent[slug] || DEFAULT_LEGAL_PAGES[slug]
+  const pageData = pagesContent[canonicalSlug] || DEFAULT_LEGAL_PAGES[canonicalSlug]
 
   if (!pageData) {
     notFound()

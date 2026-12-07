@@ -699,7 +699,7 @@ export default function QuickCheckoutModal({
                         )}
                         <div className="flex justify-between text-[#6b7280]">
                            <span>Kargo</span>
-                           <span className="font-semibold text-gray-800">Ücret Alıcı</span>
+                           <span className="font-semibold text-emerald-700">Ücretsiz (0,00 TL)</span>
                         </div>
                         {isCodActive && codSettings.additional_fee > 0 && (
                            <div className="flex justify-between text-[#6b7280]">
@@ -754,7 +754,7 @@ export default function QuickCheckoutModal({
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
                  </div>
                  <span className="text-[13px] text-gray-700 leading-relaxed font-medium">
-                   <a href="/pages/kvkk" onClick={(e) => openPopup(e, "/pages/kvkk")} className="underline hover:text-black">Kullanım Koşulları</a>, <a href="/pages/mesafeli-satis" onClick={(e) => openPopup(e, "/pages/mesafeli-satis")} className="underline hover:text-black">Mesafeli Satış Sözleşmesi</a> ve <a href="/pages/iade-ve-degisim" onClick={(e) => openPopup(e, "/pages/iade-ve-degisim")} className="underline hover:text-black">İade Politikası</a>'nı okudum, anladım ve kabul ediyorum.
+                   <a href="/tr/pages/on-bilgilendirme-formu" onClick={(e) => openPopup(e, "/tr/pages/on-bilgilendirme-formu")} className="underline hover:text-black">Ön Bilgilendirme Formu</a>, <a href="/tr/pages/kullanici-sozlesmesi" onClick={(e) => openPopup(e, "/tr/pages/kullanici-sozlesmesi")} className="underline hover:text-black">Kullanım Koşulları</a>, <a href="/tr/pages/mesafeli-satis" onClick={(e) => openPopup(e, "/tr/pages/mesafeli-satis")} className="underline hover:text-black">Mesafeli Satış Sözleşmesi</a> ve <a href="/tr/pages/iade-ve-degisim" onClick={(e) => openPopup(e, "/tr/pages/iade-ve-degisim")} className="underline hover:text-black">İptal ve İade Politikası</a>&apos;nı okudum, anladım ve kabul ediyorum.
                  </span>
                </label>
             </div>
