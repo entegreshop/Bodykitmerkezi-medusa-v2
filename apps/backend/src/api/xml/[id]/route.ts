@@ -945,6 +945,17 @@ function isValidRealGtin(code: string): boolean {
 const XML_FEED_CACHE = new Map<string, { xml: string; expiresAt: number }>()
 const XML_FEED_CACHE_TTL_MS = 120_000
 
+function resolveGenuineManufacturerMpn(product: any): string {
+  const raw = String(
+    product?.metadata?.mpn || product?.metadata?.manufacturer_part_number || ""
+  ).trim()
+  if (!raw) return ""
+  // Reject internal store / importer / marketplace SKUs and auto-generated long slugs
+  if (/^(BKM|KIT|GG|TYB)[-_A-Z0-9]*/i.test(raw)) return ""
+  if (raw.length > 35 || /\s/.test(raw)) return ""
+  return raw
+}
+
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   try {
     const id = req.params.id
@@ -1163,11 +1174,11 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
       const firstVariant = product.variants?.[0]
       const itemId = String(product.id)
-      const storedSku = String(product.metadata?.sku || firstVariant?.sku || "").trim()
-      const hasRealMpn = storedSku.length > 0
+      const genuineMpn = resolveGenuineManufacturerMpn(product)
+      const hasRealMpn = genuineMpn.length > 0
       const itemGroupId = String(product.handle || product.metadata?.sku || product.id).slice(0, 50)
 
-      // Never fabricate synthetic GS1 869 barcodes or synthetic MPNs; emit GTIN/MPN only when real stored identifiers exist
+      // Never fabricate synthetic GS1 869 barcodes or emit internal store/importer SKUs (BKM-*, KIT-*, GG-*) as manufacturer MPN
       const existingBarcode = String(
         firstVariant?.barcode || firstVariant?.ean || firstVariant?.upc || ""
       ).replace(/[^0-9]/g, "")
@@ -1247,7 +1258,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         xml += `      <g:gtin>${escapeXml(existingBarcode)}</g:gtin>\n`
       }
       if (hasRealMpn) {
-        xml += `      <g:mpn>${escapeXml(storedSku)}</g:mpn>\n`
+        xml += `      <g:mpn>${escapeXml(genuineMpn)}</g:mpn>\n`
       }
       xml += `      <g:identifier_exists>${hasRealIdentifier ? "yes" : "no"}</g:identifier_exists>\n`
       xml += `      <g:google_product_category>${googleCategoryId}</g:google_product_category>\n`

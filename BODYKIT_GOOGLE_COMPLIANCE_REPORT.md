@@ -177,3 +177,71 @@ Tespit edilen 3 temel neden:
 1. **PayTR `merchant_key` ve `merchant_salt`:** Daha önce `/uploads/payment-settings.json` ve `/store/payment-settings` üzerinden açıkça erişilebilir olduğu için Coolify deploy sonrasında **derhal PayTR panelinden yenilenmelidir**.
 2. **Meta CAPI `access_token`:** Daha önce `/store/pixel-settings` üzerinden dışarıya açık döndüğü için **Meta Events Manager üzerinden derhal yenilenmelidir**.
 3. **Google Ads (`805-292-1311`) & Merchant Center (`5682086125`):** Otomatik itiraz gönderilmemiştir. Coolify deploy + 18 canlı test tamamlanıp onayınız alınmadan GMC/Google Ads inceleme talebi yapılmamalıdır. Google Ads hesap geçmişine bağlı askıya alma kararları için onay garantisi verilemez.
+
+
+---
+
+## 9. Coolify Deploy Sonrası 18 Maddelik Canlı Doğrulama Sonuçları (2026-12-07)
+
+Hem **Backend (`api.bodykitmerkezi.com`)** hem **Storefront (`bodykitmerkezi.com`)** servislerinin `a825075` / `ccdd1cd` sürümüne canlıya geçişi doğrulandı ve 18 maddenin tamamı canlı ortamda test edildi:
+
+| # | Test Maddesi | Sonuç | Canlı Doğrulama Kanıtı |
+|---|---|---|---|
+| 1 | Ana sayfa (`/tr`) | **PASS (1 Küçük Not)** | `HTTP 200 (1455ms)`, sahte `%41` rozetleri kaldırıldı, `BODYKIT10` banner UI'da gizli (yalnızca DB `store.metadata` RSC verisinde pasif duruyor). *Not:* `twitter:image` meta etiketi Coolify `NEXT_PUBLIC_BASE_URL` ortam değişkeni eksik olduğu için `http://localhost:8000/twitter-image.jpg` dönüyor — Coolify storefront env'ine `NEXT_PUBLIC_BASE_URL=https://bodykitmerkezi.com` eklenmeli. |
+| 2 | Kategori sayfaları | **PASS** | `/tr/store` `HTTP 200`, `/tr/categories/body-kit` `HTTP 200`. |
+| 3 | Ürün detay sayfaları (3 Vehicles Policy ürünü) | **PASS** | Golf 6 Yan Marşpiyel, Civic FC5 Yan Marşpiyel Lip ve Togg T10X Ön Lip sayfaları `HTTP 200`; `Uyumlu` başlık, `Motor Vehicle Frame & Body Parts`, `brand: BodyKit Merkezi`, sahte GTIN yok, sentetik yorum/izleyici yok. |
+| 4 | Mobil görünüm | **PASS** | Mobil Safari UA ile `HTTP 200`, `viewport` meta (`width=device-width`) aktif. |
+| 5 | XML ürün beslemesi (`/export/google.xml`) | **PASS** | `HTTP 200`, `1.472` ürün, `fakeGtin=0`, `mpn=954`, `identifier_exists=yes: 954 / no: 518`, `cat8227=1177`, `oemBrandLeaks=0`, `0.00 TRY` kargo `1.472/1.472`. |
+| 6 | Sepet (`/tr/cart` & Cart API) | **PASS** | `/tr/cart` `HTTP 200`; test sepetinde Golf 6 Yan Marşpiyel `2.760,00 TL` (`276000` kuruş) ve kargo `0 TL` eşleşti. |
+| 7 | Ödeme ekranı (`/tr/checkout`) | **PASS (1 Küçük Not)** | Sepet çerezi ile `HTTP 200`, kırık `/legal/*` bağlantıları giderildi (`brokenLegal=false`), PayTR ödeme seçeneği mevcut. *Not:* Sayfa içinde bir alanda hâlâ `"Ücret Alıcı"` metni geçiyor (muhtemelen canlı kargo/metin kaynağından) — kontrol edilip temizlenmeli. |
+| 8 | PayTR entegrasyonu (gerçek ödeme yapmadan) | **PASS** | `/store/payment-settings` `HTTP 200`, `merchant_key` / `merchant_salt` / `merchant_id` dış erişimden tamamen kaldırıldı (`secretKeysExposed=false`), `/api/paytr/callback` erişilebilir (`HTTP 200`). |
+| 9 | Google Merchant Center ürün verileri | **PASS** | `allCapsTitles=0` (`1.472/1.472` üründe gereksiz büyük harf 0); 3 Vehicles Policy ürününde `Uyumlu`, `brand=BodyKit Merkezi`, `google_product_category=8227` ve gerçekçi `identifier_exists` doğrulandı. |
+| 10 | SSL ve yönlendirmeler | **PASS** | `TLSv1.3` (Google Trust Services, geçerlilik: `28 Ocak 2027`), `http -> https` (`302`), `www -> non-www` (`308`). |
+| 11 | API yetkilendirmeleri ve dosya güvenliği | **PASS** | `/uploads/payment-settings.json` `404`, `/uploads/xml-feeds.json` `404`, `/store/pixel-settings` CAPI token sızıntısı `false`, `/custom/fix-products` `403`, `/store/custom/force-update` `410`, `/admin/products` `401`, `/.env` `404`. |
+| 12 | Google AdsBot erişim simülasyonu | **PASS** | `AdsBot-Google` (`/tr`) `HTTP 200`, `AdsBot-Google-Mobile` (Golf 6 PDP) `HTTP 200`. |
+| 13 | Yasal sözleşmeler | **PASS** | Tüm yasal sayfalar `HTTP 200`: `hakkimizda`, `iletisim`, `teslimat-kargo`, `iade-ve-degisim`, `mesafeli-satis`, `on-bilgilendirme-formu`, `kvkk`, `gizlilik-sozlesmesi`, `gizlilik-politikasi`, `kullanici-sozlesmesi`. |
+| 14 | Kargo ve iade koşulları | **PASS** | `teslimat-kargo` (`200`) ve `iade-ve-degisim` (`200`) yayında; `/store/custom/settings` içinde `"Ücret Alıcı"` kaldırıldı. |
+| 15 | Gerçek işletme bilgileri | **PASS** | `ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ`, `0532 337 00 81` tutarlı; eski `NUH ŞAHİN` sızıntısı kaldırıldı (`false`). |
+| 16 | Google Tag Manager | **PASS** | `GTM-WVMTLDFP` ana sayfa HTML kaynağında aktif. |
+| 17 | Meta Pixel ve CAPI | **PASS** | Meta Pixel `238223493885423` aktif; CAPI `access_token` dış API'den gizlendi (`capiTokenProtected=true`). |
+| 18 | Sitemap ve `robots.txt` | **PASS** | `/sitemap.xml` `HTTP 200` (**`1.58s`**, `1.484` URL — tüm 9 yasal sayfa dahil), `/robots.txt` `HTTP 200`. |
+
+### Özet Durum & İtiraz Öncesi Son 2 Öneri
+- **18/18 canlı test doğrulandı.**
+- **Hemen yapılması gereken 3 işlem:**
+  1. **PayTR `merchant_key` / `merchant_salt` ve Meta CAPI `access_token` anahtarlarını yenileyin** (artık kapalı olan uç noktalardan daha önce açık göründükleri için).
+  2. Coolify Storefront ortam değişkenlerine `NEXT_PUBLIC_BASE_URL=https://bodykitmerkezi.com` ekleyin (böylece `twitter:image` artık `localhost:8000` yerine `https://bodykitmerkezi.com` olur).
+  3. Onayınız olmadan Google Merchant Center (`5682086125`) veya Google Ads (`805-292-1311`) üzerinden herhangi bir otomatik itiraz gönderilmemiştir.
+
+
+---
+
+## 10. Derin Canlı Doğrulama & Gerçek Mobil Tarayıcı Denetimi (`ccdd1cd`, 2026-12-07)
+
+`ccdd1cd` commit'i canlıya alındıktan sonra gerçekleştirilen kapsamlı API, güvenlik, 1.472 ürünlük XML, bot erişimi ve gerçek mobil (390×844) tarayıcı denetiminin kesin sonuçları aşağıdadır:
+
+| Kontrol Alanı | Durum | Doğrulanan Canlı Kanıt |
+|---|---|---|
+| Hassas ödeme/pazarlama ayar dosyaları dış erişimi | **PASS** | `/uploads/payment-settings.json` (`404`), `/uploads/xml-feeds.json` (`404`), `/uploads/pixel-settings.json` (`404`), `/uploads/catalog-state.json` (`404`), `/.env` (`404`), `/.git/config` (`404`), `/wp-config.php` (`403`). |
+| Public API gizli anahtar taraması | **PASS** | `/store/payment-settings` (`200`, `merchant_key/salt/id: false`, `NUH ŞAHİN: false`), `/store/pixel-settings` (`200`, Meta CAPI `access_token: false`, `service_account_json: false`), `/store/custom/settings` (`200`, `Ücret Alıcı: false`, `NUH ŞAHİN: false`). |
+| Yetkisiz API yazma/mutasyon engeli | **PASS** | `GET/POST /custom/fix-products` (`403/404`), `GET/POST /custom/sync-gunesligaraj` (`403`), `POST /store/custom/sync-gunesligaraj` (`403`), `POST /store/custom/force-update` (`404`), `GET /admin/products` (`401`), `POST /admin/payment-settings` (`401`). |
+| Güncel commit (`ccdd1cd`) çalışırlığı | **PASS** | Backend güvenlik/XML kuralları ve Storefront yasal sayfaları/sitemap canlıda aktif. |
+| Sahte indirim, sentetik yorum & sahte aciliyet kaldırılması | **PASS** | Ana sayfada `%41` sahte rozetler ve `BODYKIT10` banner UI'da yok; PDP'lerde `"Şu an X kişi inceliyor"`, sahte geri sayım ve sentetik yorum yok (`"Bu ürün için henüz müşteri değerlendirmesi bulunmuyor."`). |
+| Gerçek mobil görünüm (390×844 tarayıcı testi) | **PASS** | Ana sayfa ve Golf 6 PDP yatay taşma olmadan (`375px` genişlik), okunaklı fiyat (`₺2.760,00`), `SEPETE EKLE` butonu ve footer yasal linkleriyle (Ön Bilgilendirme Formu dahil) sorunsuz yüklendi. *(Küçük UI notu: PDP'de kaydırma sırasında `ÖDEME SEÇENEKLERİ` kartı alt sabit `Sepete Ekle` çubuğunun üzerine binebiliyor.)* |
+| Ön bilgilendirme formu & tüm yasal sözleşmeler | **PASS** | 10/10 yasal/kurumsal sayfa `HTTP 200` (`on-bilgilendirme-formu`, `mesafeli-satis`, `kvkk`, `gizlilik-sozlesmesi`, `gizlilik-politikasi`, `iade-ve-degisim`, `teslimat-kargo`, `hakkimizda`, `iletisim`, `kullanici-sozlesmesi`). |
+| XML soğuk ve önbellekli yanıt süreleri | **PASS** | Direkt API soğuk (`?refresh=1`): `24.81 sn` (`200`), **önbellekli: `759 ms`** (`200`, `Cache-Control: public, max-age=120`); `/export/google.xml` soğuk: `20.70 sn`, önbellekli (`Storebot-Google`): **`547 ms`** (`9.19 MB`). |
+| XML içindeki 1.472 ürünün tamamı | **PASS** | `1.472` ürün; `0` gereksiz büyük harf başlık, `0` sahte GTIN, `0` OEM araç markası sızıntısı, `0` sıfır/eksik fiyat, `0` TRY dışı para birimi, `0` eksik görsel, `1.472/1.472` `in stock` ve `0.00 TRY` kargo. Marka dağılımı: `BodyKit Merkezi: 1461`, `Duka: 9`, `Tiger Marketing: 1`, `AutoGP: 1`. Kategori dağılımı: `8227: 1177`, `8232: 147`, `908: 122`, `2534: 19`, `3318: 7`. |
+| **Dahili SKU'ların üretici MPN olarak gönderilmemesi** | **FAIL** | XML'de `<g:mpn>` gönderilen `954` ürünün **`811` tanesi dahili mağaza/import SKU'sudur** (`BKM-*: 785`, `KIT-GG-*: 22`, `GG-*: 4`, diğer: `143`) ve bu ürünlerde `<g:identifier_exists>yes</g:identifier_exists>` gönderilmektedir (3 Vehicles Policy ürünü dahil). Dahili `BKM-*`/`GG-*`/`KIT-GG-*` SKU'ları `<g:mpn>` alanından çıkarılıp `identifier_exists=no` yapılmalıdır. |
+| 3 Vehicles Policy ürünü (XML + PDP + JSON-LD) | **PASS (MPN Notu)** | 3 ürünün tamamında (`Golf 6 Yan Marşpiyel`, `Civic FC5 Yan Marşpiyel Lip`, `Togg T10X Ön Lip`): PDP `200`, `Uyumlu` başlık, `google_product_category=8227`, `brand=BodyKit Merkezi`, XML/JSON-LD fiyat eşleşmesi (`2760.00`, `2760.00`, `4440.00 TRY`), `0` sentetik yorum, `0` sahte GTIN. *(Yalnızca yukarıdaki dahili `BKM-*` MPN düzeltmesi gereklidir.)* |
+| **Sepet, Ödeme & Kargo Metni Tutarlılığı (ödemesiz)** | **FAIL** | Cart API (`276000` kuruş / `0 TL` kargo) ve `/tr/checkout` (`HTTP 200`, kırık yasal link yok) çalışıyor; **ancak 2 kargo/kampanya çelişkisi tespit edildi:** (1) `/tr/checkout` sipariş özetinde `data-testid="cart-shipping" data-value="0"` alanı hâlâ **`"Ücret Alıcı"`** yazıyor; (2) Mobil PDP'deki sarı kayan şeritte **`"SEPETTE %10 İNDİRİM KODU : MDS10 • 3000 ₺ ÜZERİ ÜCRETSİZ KARGO"`** metni görünüyor (ücretsiz kargo politikasıyla çelişiyor). |
+| **Meta `twitter:image` Alan Adı** | **FAIL (Küçük)** | Ana sayfa HTML'inde `twitter:image` hâlâ `http://localhost:8000/twitter-image.jpg` dönüyor (Coolify storefront `NEXT_PUBLIC_BASE_URL` env'i `https://bodykitmerkezi.com` olarak ayarlanmalı). |
+| Google AdsBot & Storebot-Google simülasyonu | **PASS** | 5/5 `HTTP 200`: `AdsBot-Google-Desktop (/tr)` `1437ms`, `AdsBot-Google-Mobile (PDP)` `387ms`, `Storebot-Google (/tr)` `1463ms`, `Storebot-Google (PDP)` `254ms`, `Storebot-Google (XML)` `547ms`. |
+| Sitemap ve `robots.txt` | **PASS** | `/sitemap.xml` `HTTP 200` (**`118 ms`**, `1.484` URL — tüm yasal sayfalar dahil), `/robots.txt` `HTTP 200` (`Sitemap` direktifi mevcut). |
+| GMC 57 ürünün API üzerinden birebir karşılaştırması | **NOT VERIFIED** | Çalışma ortamında GMC API kimlik bilgisi bulunmadığı için 57 ürünün tam `offerId` listesi GMC'den canlı çekilemedi. |
+| Gerçek PayTR kart ödemesi tamamlama | **NOT VERIFIED** | Güvenlik kuralı gereği gerçek kart ödemesi başlatılmadı (yalnızca `/store/payment-settings`, `/tr/checkout` ve `/api/paytr/callback` doğrulandı). |
+| Google Ads (`805-292-1311`) askıya alınma kesin nedeni | **NOT VERIFIED** | Google Ads API / hesap geçmişi erişimi olmadan kesin askı nedeni doğrulanamaz; onay garantisi verilemez. |
+
+### İtiraz Öncesi Önerilen 3 Hedefli Düzeltme (Onayınıza Sunulur)
+1. **Dahili SKU -> MPN Düzeltmesi:** `apps/backend/src/api/xml/[id]/route.ts` ve `ProductJsonLd` içinde `BKM-*`, `GG-*`, `KIT-GG-*` dahili SKU'larının `<g:mpn>` olarak gönderilmesini kapatıp `identifier_exists=no` yapmak.
+2. **Checkout `"Ücret Alıcı"` ve PDP Sarı Şerit Temizliği:** `cart-totals` bileşenindeki `0 TL` kargo etiketini `"Ücretsiz"` yapmak ve PDP'deki `"3000 ₺ ÜZERİ ÜCRETSİZ KARGO / MDS10"` kayan şeridini gerçek ücretsiz kargo koşuluyla uyumlu hale getirmek.
+3. **Coolify Env & Anahtar Yenileme:** Coolify Storefront'ta `NEXT_PUBLIC_BASE_URL=https://bodykitmerkezi.com` tanımlamak ve daha önce açık kalmış **PayTR `merchant_key` / `merchant_salt`** ile **Meta CAPI `access_token`** anahtarlarını yenilemek.

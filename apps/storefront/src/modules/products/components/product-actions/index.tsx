@@ -873,7 +873,11 @@ export default function ProductActions({
         )}
 
         {/* Scrolling Announcement Marquee for Product Details */}
-        {scrollingTextEnabled && scrollingText && (
+        {scrollingTextEnabled && scrollingText && (() => {
+          const safeScrollingText = /3000\s*₺|MDS10|BODYKIT10|ÜZERİ ÜCRETSİZ KARGO/i.test(scrollingText)
+            ? "TÜM SİPARİŞLERDE ÜCRETSİZ STANDART KARGO • 14 GÜN İADE GÜVENCESİ"
+            : scrollingText
+          return (
           <div
             className="overflow-hidden relative w-full select-none rounded-md my-1 shadow-sm border border-black/5"
             style={{ backgroundColor: scrollingTextBg }}
@@ -894,12 +898,13 @@ export default function ProductActions({
                 className="animate-marquee-product flex items-center text-[11px] font-bold uppercase tracking-wider"
                 style={{ color: scrollingTextTextColor }}
               >
-                <span>{scrollingText ? Array(6).fill(scrollingText).join("\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0") + "\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0" : ""}</span>
-                <span>{scrollingText ? Array(6).fill(scrollingText).join("\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0") + "\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0" : ""}</span>
+                <span>{Array(6).fill(safeScrollingText).join("\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0") + "\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0"}</span>
+                <span>{Array(6).fill(safeScrollingText).join("\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0") + "\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0"}</span>
               </div>
             </div>
           </div>
-        )}
+          )
+        })()}
 
         {/* Full-Width Sepete Ekle Butonu (Adet alanı ve Hemen Al kaldırıldı) */}
         <div className="flex flex-col gap-y-3 mt-1">

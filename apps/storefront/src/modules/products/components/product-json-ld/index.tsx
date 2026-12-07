@@ -115,6 +115,18 @@ export default function ProductJsonLd({
     (product.metadata as any)?.sku || product.variants?.[0]?.sku || ""
   ).trim()
   const sku = storedSku || `BKM-${product.id.slice(-8).toUpperCase()}`
+  const rawMetaMpn = String(
+    (product.metadata as any)?.mpn ||
+      (product.metadata as any)?.manufacturer_part_number ||
+      ""
+  ).trim()
+  const genuineMpn =
+    rawMetaMpn &&
+    !/^(BKM|KIT|GG|TYB)[-_A-Z0-9]*/i.test(rawMetaMpn) &&
+    rawMetaMpn.length <= 35 &&
+    !/\s/.test(rawMetaMpn)
+      ? rawMetaMpn
+      : ""
   const partBrand = resolveCompliantPartBrand(product)
 
   const existingBarcode = String(
@@ -155,7 +167,7 @@ export default function ProductJsonLd({
     description: richDescription,
     image: distinctImages.length > 0 ? distinctImages : undefined,
     sku: sku,
-    ...(storedSku ? { mpn: storedSku } : {}),
+    ...(genuineMpn ? { mpn: genuineMpn } : {}),
     ...(realGtin ? { gtin13: realGtin } : {}),
     brand: {
       "@type": "Brand",

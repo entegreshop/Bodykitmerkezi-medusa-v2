@@ -558,10 +558,10 @@ export default function QuickCheckoutModal({
                  <div className="p-4 flex flex-row items-center justify-between">
                    <label className="flex items-center gap-x-4 cursor-pointer w-full">
                      <input type="radio" checked readOnly className="w-5 h-5 accent-black cursor-pointer" />
-                     <span className="text-[15px] font-medium text-black">Ücret Alıcı</span>
+                     <span className="text-[15px] font-medium text-black">Ücretsiz Standart Kargo</span>
                    </label>
                    <span className="text-[15px] font-bold text-gray-900 whitespace-nowrap">
-                     Ücret Alıcı
+                     Ücretsiz (0,00 ₺)
                    </span>
                  </div>
                </div>

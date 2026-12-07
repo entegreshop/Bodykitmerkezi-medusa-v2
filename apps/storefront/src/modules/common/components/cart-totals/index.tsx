@@ -36,8 +36,10 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
         </div>
         <div className="flex items-center justify-between">
           <span>Kargo</span>
-          <span data-testid="cart-shipping" data-value={0}>
-            Ücret Alıcı
+          <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
+            {shipping_subtotal && shipping_subtotal > 0
+              ? convertToLocale({ amount: shipping_subtotal, currency_code })
+              : "Ücretsiz"}
           </span>
         </div>
         {!!discount_subtotal && (
