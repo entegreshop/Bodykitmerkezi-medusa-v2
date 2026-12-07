@@ -29,7 +29,13 @@ const DEFAULT_BADGES: BadgeItem[] = [
 ]
 
 export default function TrustBadges({ badges }: { badges?: BadgeItem[] }) {
-  const list = Array.isArray(badges) && badges.length > 0 ? badges.filter((b) => b.active !== false) : DEFAULT_BADGES
+  const rawList = Array.isArray(badges) && badges.length > 0 ? badges.filter((b) => b.active !== false) : DEFAULT_BADGES
+  const list = rawList.map((b) => ({
+    ...b,
+    description: /3000\s*₺|3\.000\s*TL|3000\s*TL/i.test(b.description || "")
+      ? "Türkiye genelinde tüm siparişlerinizde ücretsiz standart kargo."
+      : b.description,
+  }))
 
   return (
     <div className="w-full bg-white py-16 border-b border-zinc-200">

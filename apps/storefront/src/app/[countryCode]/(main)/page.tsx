@@ -206,7 +206,10 @@ export default async function Home(props: {
   const dict = await getDictionary(countryCode)
   const config = await getHeroConfig()
 
-  const marqueeText = config?.scrolling_text_home
+  const rawMarqueeText = String(config?.scrolling_text_home || "").trim()
+  const marqueeText = /3000\s*₺|3\.000\s*TL|3000\s*TL|MDS10|BODYKIT10/i.test(rawMarqueeText)
+    ? "Tüm Siparişlerde Ücretsiz Standart Kargo • 14 Gün Kolay İade"
+    : rawMarqueeText
   const repeatedText = marqueeText
     ? Array(8).fill(marqueeText).join("\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0") + "\u00A0\u00A0\u00A0\u00A0\u00A0•\u00A0\u00A0\u00A0\u00A0\u00A0"
     : ""

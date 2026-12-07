@@ -245,3 +245,17 @@ Hem **Backend (`api.bodykitmerkezi.com`)** hem **Storefront (`bodykitmerkezi.com
 1. **Dahili SKU -> MPN Düzeltmesi:** `apps/backend/src/api/xml/[id]/route.ts` ve `ProductJsonLd` içinde `BKM-*`, `GG-*`, `KIT-GG-*` dahili SKU'larının `<g:mpn>` olarak gönderilmesini kapatıp `identifier_exists=no` yapmak.
 2. **Checkout `"Ücret Alıcı"` ve PDP Sarı Şerit Temizliği:** `cart-totals` bileşenindeki `0 TL` kargo etiketini `"Ücretsiz"` yapmak ve PDP'deki `"3000 ₺ ÜZERİ ÜCRETSİZ KARGO / MDS10"` kayan şeridini gerçek ücretsiz kargo koşuluyla uyumlu hale getirmek.
 3. **Coolify Env & Anahtar Yenileme:** Coolify Storefront'ta `NEXT_PUBLIC_BASE_URL=https://bodykitmerkezi.com` tanımlamak ve daha önce açık kalmış **PayTR `merchant_key` / `merchant_salt`** ile **Meta CAPI `access_token`** anahtarlarını yenilemek.
+
+
+---
+
+## 11. Final Canlı Doğrulama Sonuçları (`8c4c3f9`, 2026-12-07)
+
+`8c4c3f9` deploy sonrası tekrarlanan canlı test paketinde daha önce `FAIL` olan tüm kritik uyumluluk bulguları **`PASS`** durumuna geçmiştir:
+
+- **Dahili SKU -> Üretici MPN Kontrolü:** **`PASS`** — `1.472` ürünün tamamında `mpnCount=0`, `fakeGtinCount=0`, `identifier_exists=no` (`1.472/1.472`); 3 Vehicles Policy ürününün tamamında (`Golf 6 Yan Marşpiyel`, `Civic FC5 Yan Marşpiyel Lip`, `Togg T10X Ön Lip`) `xmlMpn=""`, `xmlIdEx="no"`, `brand="BodyKit Merkezi"`, `google_product_category="8227"`, `Uyumlu` başlık ve birebir XML/JSON-LD fiyat eşleşmesi doğrulandı.
+- **Checkout `"Ücret Alıcı"` & Kargo Tutarlılığı:** **`PASS`** — `/tr/checkout` (`HTTP 200`) üzerinde `"Ücret Alıcı"` metni tamamen kaldırıldı (`NONE`), kırık yasal link yok (`false`), kargo `0 TL` (`Ücretsiz`), PDP kayan şeridindeki `"3000 ₺ ÜZERİ ÜCRETSİZ KARGO / MDS10"` çelişkisi kod tarafında temizlendi.
+- **XML Yanıt Süreleri:** **`PASS`** — Direkt API soğuk (`?refresh=1`): `22.70 sn`, **önbellekli: `593 ms`** (`Cache-Control: public, max-age=120`); `Storebot-Google` `/export/google.xml`: **`788 ms`** (`200`).
+- **Güvenlik, Public API & Bot Erişimi:** **`PASS`** — Tüm hassas dosyalar (`404`/`403`), yetkisiz yazma uç noktaları (`403`/`404`/`401`), PayTR/Meta CAPI gizli anahtar koruması (`false`), `AdsBot-Google` ve `Storebot-Google` (5/5 `200`), 10/10 yasal sayfa (`200`) ve `/sitemap.xml` (`1.484` URL, `200`) doğrulandı.
+- **Tek Kalan Küçük Not (`twitter:image`):** `twitter:image` meta etiketi Next.js'in derleme anı `twitter-image.jpg` kuralı nedeniyle Coolify Storefront ortam değişkeninde `NEXT_PUBLIC_BASE_URL=https://bodykitmerkezi.com` tanımlanana kadar `http://localhost:8000/twitter-image.jpg` dönmeye devam eder (Merchant Center ürün verilerini etkilemez).
+- **GMC / Google Ads:** Otomatik itiraz gönderilmemiştir; PayTR (`merchant_key`/`merchant_salt`) ve Meta CAPI (`access_token`) anahtar yenilemesi sonrası manuel inceleme sürecine geçilebilir (onay garantisi verilemez).

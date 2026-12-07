@@ -53,12 +53,20 @@ export default async function Footer() {
   const footerSettings = heroConfig?.footer_settings || {}
   const footerLogo = logoConfig?.footerLogo || logoConfig?.headerLogo || logoConfig?.logo || logoConfig?.logoUrl || "/logo.png"
 
-  const contactCompany = logoConfig?.contactCompany || "ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ"
-  const contactAddress = logoConfig?.contactAddress || logoConfig?.address || "Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160"
-  const contactPhone = logoConfig?.contactPhone || logoConfig?.phone || "+90 532 337 00 81"
+  // Always enforce consistent verified corporate identity across site footer, legal pages & Merchant Center
+  const OFFICIAL_COMPANY = "ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ"
+  const OFFICIAL_ADDRESS = "Merkez Mah. Muallim Naci Sk. Merve No: 9 Güngören / İstanbul 34160"
+  const OFFICIAL_TAX_INFO = "Güngören V.D. - 7050600355 | Mersis: 0705060035500001"
+  const rawCompany = String(logoConfig?.contactCompany || "").trim()
+  const contactCompany =
+    rawCompany && /özse\s*moda/i.test(rawCompany) ? rawCompany : OFFICIAL_COMPANY
+  const rawAddress = String(logoConfig?.contactAddress || logoConfig?.address || "").trim()
+  const contactAddress =
+    rawAddress && !/ikitelli|başakşehir/i.test(rawAddress) ? rawAddress : OFFICIAL_ADDRESS
+  const contactPhone = logoConfig?.contactPhone || logoConfig?.phone || "0532 337 00 81"
   const contactEmail = logoConfig?.contactEmail || logoConfig?.email || "info@bodykitmerkezi.com"
   const contactHours = logoConfig?.contactHours || logoConfig?.workingHours || "Pzt - Cmt: 09:00 - 19:00"
-  const copyrightText = logoConfig?.footerCopyrightText || logoConfig?.copyrightText || `© ${new Date().getFullYear()} BodyKit Merkezi - ÖZSE MODA TEKSTİL KAFE GIDA İNŞAAT SAN. TİC. LTD. ŞTİ. Tüm hakları saklıdır.`
+  const copyrightText = `© ${new Date().getFullYear()} BodyKit Merkezi - ${OFFICIAL_COMPANY} Tüm hakları saklıdır.`
   const socialLinks = logoConfig?.socialLinks || {}
 
   const fbUrl = footerSettings.facebook_url || socialLinks.facebook || ""
@@ -176,6 +184,7 @@ export default async function Footer() {
             <div className="flex flex-col gap-y-3 text-gray-500 text-[13px] leading-relaxed">
               <p className="font-semibold text-gray-900 text-[12px] leading-snug">{contactCompany}</p>
               <p className="text-[12px] text-gray-600 font-medium">Ticari Marka: BodyKit Merkezi</p>
+              <p className="text-[11px] text-gray-500">{OFFICIAL_TAX_INFO}</p>
               {contactAddress && <p>{contactAddress.startsWith("Adres") ? contactAddress : `Adres: ${contactAddress}`}</p>}
               {contactPhone && <p>{contactPhone.startsWith("Tel") ? contactPhone : `Tel: ${contactPhone}`}</p>}
               {contactEmail && <p>{contactEmail.startsWith("E-posta") ? contactEmail : `E-posta: ${contactEmail}`}</p>}
